@@ -169,13 +169,15 @@ fn test_cli_gen() {
     verify_apis("cli-gen.json");
 }
 
-/// Exercises httpmock output for array query parameters.
 #[test]
 fn test_httpmock_query_array() {
-    verify_apis("httpmock-query-array.yaml");
     let spec = load_api("../sample_openapi/httpmock-query-array.yaml");
-    let generator = Generator::build(&GenerationSettings::default(), &spec).unwrap();
-    let mocks = generator.generate_httpmock("sdk");
+    let generator = Generator::build(
+        GenerationSettings::default().with_interface(InterfaceStyle::Builder),
+        &spec,
+    )
+    .unwrap();
+    let mocks = generator.generate_httpmock("crate::httpmock_query_array_builder");
     let client = mocks
         .dependencies()
         .find(|dep| dep.name == "progenitor-client")
@@ -187,6 +189,14 @@ fn test_httpmock_query_array() {
         .find(|dep| dep.name == "progenitor-client")
         .unwrap();
     assert!(!client.features.iter().any(|feature| feature == "httpmock"));
+    expectorate::assert_contents(
+        "tests/output/src/httpmock_query_array_builder.rs",
+        &reformat_code(sdk.into_stream()),
+    );
+    expectorate::assert_contents(
+        "tests/output/src/httpmock_query_array_httpmock.rs",
+        &reformat_code(mocks.into_stream()),
+    );
 }
 
 #[test]
