@@ -170,6 +170,36 @@ fn test_cli_gen() {
 }
 
 #[test]
+fn test_httpmock_query_array() {
+    let spec = load_api("../sample_openapi/httpmock-query-array.yaml");
+    let generator = Generator::build(
+        GenerationSettings::default().with_interface(InterfaceStyle::Builder),
+        &spec,
+    )
+    .unwrap();
+    let mocks = generator.generate_httpmock("crate::httpmock_query_array_builder");
+    let client = mocks
+        .dependencies()
+        .find(|dep| dep.name == "progenitor-client")
+        .unwrap();
+    assert!(client.features.iter().any(|feature| feature == "httpmock"));
+    let sdk = generator.generate_sdk();
+    let client = sdk
+        .dependencies()
+        .find(|dep| dep.name == "progenitor-client")
+        .unwrap();
+    assert!(!client.features.iter().any(|feature| feature == "httpmock"));
+    expectorate::assert_contents(
+        "tests/output/src/httpmock_query_array_builder.rs",
+        &reformat_code(sdk.into_stream()),
+    );
+    expectorate::assert_contents(
+        "tests/output/src/httpmock_query_array_httpmock.rs",
+        &reformat_code(mocks.into_stream()),
+    );
+}
+
+#[test]
 fn test_nexus_with_different_timeout() {
     const OPENAPI_FILE: &'static str = "nexus.json";
 
