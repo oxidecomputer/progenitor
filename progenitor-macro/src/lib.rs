@@ -4,10 +4,14 @@
 
 #![deny(missing_docs)]
 
-use std::{collections::HashMap, fs::File, path::PathBuf};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+};
 
 use openapiv3::OpenAPI;
 use proc_macro::TokenStream;
+use progenitor_impl::typify::typespace::settings::{ContainerType, TraitSpec};
 use progenitor_impl::{
     CrateVers, GenerationSettings, Generator, HooksMode, InterfaceStyle, TagStyle, TypePatch,
     UnknownPolicy,
@@ -127,7 +131,7 @@ impl syn::parse::Parse for SpecSource {
 /// is `Merged`.
 ///
 /// The optional `inner_type` is for ancillary data, stored with the generated
-/// client that can be used by the pre- and post-hooks.
+/// client that can be used by `ClientHooks` implementations.
 ///
 /// The optional `pre_hook` is either a closure (that must be within
 /// parentheses: `(fn |[inner,] request| { .. })`) or a path to a function. The
@@ -150,8 +154,8 @@ impl syn::parse::Parse for SpecSource {
 /// no default is emitted and that impl is required.
 ///
 /// Additional options control type generation:
-/// - `derives`: optional array of derive macro paths; the derive macros to be
-///   applied to all generated types
+/// - `derives`: optional array of trait paths that every generated type must
+///   implement.
 ///
 /// - `struct_builder`: optional boolean; (if true) generates a `::builder()`
 ///   method for each generated struct that can be used to specify each
@@ -333,20 +337,26 @@ fn is_crate(s: &str) -> bool {
     !s.contains(|cc: char| !cc.is_alphanumeric() && cc != '_' && cc != '-')
 }
 
-fn open_file(path: PathBuf, span: proc_macro2::Span) -> Result<File, syn::Error> {
-    File::open(path.clone()).map_err(|e| {
+fn read_file(path: &Path, span: proc_macro2::Span) -> Result<Vec<u8>, syn::Error> {
+    std::fs::read(path).map_err(|e| {
         let path_str = path.to_string_lossy();
         syn::Error::new(span, format!("couldn't read file {}: {}", path_str, e))
     })
 }
 
+#[allow(deprecated)]
 fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
-    let (spec_source, settings) = if let Ok(spec) = syn::parse::<LitStr>(item.clone()) {
+    let (spec_source, settings, legacy_hooks) = if let Ok(spec) = syn::parse::<LitStr>(item.clone())
+    {
         let spec_source = SpecSource {
             path: spec,
             relative_to: RelativeTo::ManifestDir,
         };
-        (spec_source, GenerationSettings::default())
+        (
+            spec_source,
+            GenerationSettings::default(),
+            proc_macro2::TokenStream::new(),
+        )
     } else {
         let MacroSettings {
             spec,
@@ -375,13 +385,76 @@ fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
         settings.with_tag(tags);
         settings.with_hooks(hooks);
         inner_type.map(|inner_type| settings.with_inner_type(inner_type.to_token_stream()));
+
+        // The legacy hook keys still work. Each one that appears also
+        // emits a call to a `#[deprecated]` function spanned at the hook's
+        // value, so the compiler reports the warning at the user's
+        // `generate_api!` invocation.
+        let legacy_hooks = [
+            ("pre_hook", pre_hook.as_ref()),
+            ("pre_hook_async", pre_hook_async.as_ref()),
+            ("post_hook", post_hook.as_ref()),
+            ("post_hook_async", post_hook_async.as_ref()),
+        ]
+        .into_iter()
+        .filter_map(|(name, hook)| hook.map(|hook| (name, hook)))
+        .map(|(name, hook)| {
+            let span = hook
+                .0
+                .clone()
+                .into_iter()
+                .next()
+                .map_or_else(proc_macro2::Span::call_site, |tt| tt.span());
+            let func = quote::format_ident!("{}", name);
+            let call = quote::format_ident!("{}", name, span = span);
+            let note = format!(
+                "`{name}` is deprecated; implement \
+                 `progenitor_client::ClientHooks` instead"
+            );
+            quote! {
+                const _: () = {
+                    #[deprecated(note = #note)]
+                    const fn #func() {}
+                    #call();
+                };
+            }
+        })
+        .collect::<proc_macro2::TokenStream>();
+
         pre_hook.map(|pre_hook| settings.with_pre_hook(pre_hook.into_inner().0));
         pre_hook_async
             .map(|pre_hook_async| settings.with_pre_hook_async(pre_hook_async.into_inner().0));
         post_hook.map(|post_hook| settings.with_post_hook(post_hook.into_inner().0));
         post_hook_async
             .map(|post_hook_async| settings.with_post_hook_async(post_hook_async.into_inner().0));
-        map_type.map(|map_type| settings.with_map_type(map_type.to_token_stream()));
+        // A derive names a trait typespace models or a foreign one; typespace
+        // tells them apart, and a bad name is an error at the derive's span.
+        let derives = derives
+            .into_iter()
+            .map(|derive| {
+                let path = derive.into_inner();
+                // A modeled trait matches only its exact path, so drop the
+                // spaces that rendering the tokens puts around `::`.
+                let spec = path.to_token_stream().to_string().replace(' ', "");
+                TraitSpec::parse(&spec).map_err(|err| {
+                    syn::Error::new(syn::spanned::Spanned::span(&path), err.to_string())
+                })
+            })
+            .collect::<Result<Vec<_>, syn::Error>>()?;
+        settings.map_typespace_settings(|mut typespace| {
+            for derive in derives {
+                typespace = typespace.with_extra_required_trait(derive);
+            }
+            // A JSON map key is always string-like, so any container the
+            // path names can take the HashMap preset with that path.
+            if let Some(map_type) = map_type {
+                typespace = typespace.with_map_type(
+                    ContainerType::hash_map()
+                        .with_path(&map_type.into_inner().to_token_stream().to_string()),
+                );
+            }
+            typespace
+        });
 
         settings.with_unknown_crates(unknown_crates);
         crates.into_iter().for_each(
@@ -394,9 +467,6 @@ fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
             },
         );
 
-        derives.into_iter().for_each(|derive| {
-            settings.with_derive(derive.to_token_stream());
-        });
         patch.into_iter().for_each(|(type_name, patch)| {
             settings.with_patch(type_name.to_token_stream().to_string(), &patch.into());
         });
@@ -412,7 +482,7 @@ fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
         if let Some(timeout) = timeout {
             settings.with_timeout(timeout);
         }
-        (spec, settings)
+        (spec, settings, legacy_hooks)
     };
 
     let spec_path = spec_source.path;
@@ -434,28 +504,25 @@ fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
     let path = base_dir.join(spec_path.value());
     let path_str = path.to_string_lossy();
 
-    let mut f = open_file(path.clone(), spec_path.span())?;
-    let oapi: OpenAPI = match serde_json::from_reader(f) {
+    let contents = read_file(&path, spec_path.span())?;
+    let oapi: OpenAPI = match serde_json::from_slice(&contents) {
         Ok(json_value) => json_value,
-        _ => {
-            f = open_file(path.clone(), spec_path.span())?;
-            serde_yaml::from_reader(f).map_err(|e| {
-                syn::Error::new(
-                    spec_path.span(),
-                    format!("failed to parse {}: {}", path_str, e),
-                )
-            })?
-        }
+        _ => serde_yaml::from_slice(&contents).map_err(|e| {
+            syn::Error::new(
+                spec_path.span(),
+                format!("failed to parse {}: {}", path_str, e),
+            )
+        })?,
     };
 
-    let mut builder = Generator::new(&settings);
-
-    let code = builder.generate_tokens(&oapi).map_err(|e| {
+    let builder = Generator::build(&settings, &oapi).map_err(|e| {
         syn::Error::new(
             spec_path.span(),
             format!("generation error for {}: {}", spec_path.value(), e),
         )
     })?;
+
+    let code = builder.generate_sdk().into_stream();
 
     let output = quote! {
         // The progenitor_client is tautologically visible from macro
@@ -463,6 +530,8 @@ fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
         use progenitor::progenitor_client;
 
         #code
+
+        #legacy_hooks
 
         // Force a rebuild when the given file is modified.
         const _: &str = include_str!(#path_str);

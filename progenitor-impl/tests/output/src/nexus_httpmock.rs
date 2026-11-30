@@ -4,43 +4,6 @@ pub mod operations {
     #![doc = r" its inner type with a call to `into_inner()`. This can"]
     #![doc = r" be used to explicitly deviate from permitted values."]
     use crate::nexus_builder::*;
-    #[doc = r" Match the query parameter `name` against exactly the pairs"]
-    #[doc = r" that the client would send for `value`. Each pair must"]
-    #[doc = r" appear as many times as the client would send it, and no"]
-    #[doc = r" other values may be present for those keys. If the client"]
-    #[doc = r" would send nothing, the parameter must be absent."]
-    fn match_query_param<T: ::serde::Serialize>(
-        mut when: ::httpmock::When,
-        name: &str,
-        value: &T,
-    ) -> ::httpmock::When {
-        let pairs = ::progenitor_client::query_param_pairs(name, value)
-            .expect("failed to serialize query param");
-        if pairs.is_empty() {
-            return when.query_param_missing(name);
-        }
-
-        let exact = |s: &str| format!("^{}$", regex::escape(s));
-        let mut key_counts = ::std::collections::BTreeMap::<&str, usize>::new();
-        let mut pair_counts = ::std::collections::BTreeMap::<(&str, &str), usize>::new();
-        for (key, value) in &pairs {
-            *key_counts.entry(key.as_str()).or_default() += 1;
-            *pair_counts
-                .entry((key.as_str(), value.as_str()))
-                .or_default() += 1;
-        }
-
-        for ((key, value), count) in pair_counts {
-            when = when.query_param_count(exact(key), exact(value), count);
-        }
-
-        for (key, count) in key_counts {
-            when = when.query_param_count(exact(key), "(?s).*", count);
-        }
-
-        when
-    }
-
     pub struct DiskViewByIdWhen(::httpmock::When);
     impl DiskViewByIdWhen {
         pub fn new(inner: ::httpmock::When) -> Self {
@@ -864,7 +827,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -875,7 +840,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -886,7 +855,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -1269,7 +1240,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -1280,7 +1253,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -1291,7 +1268,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -1727,7 +1706,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -1738,7 +1719,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -1749,7 +1734,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -2114,7 +2101,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -2125,7 +2114,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -2136,7 +2129,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -2471,7 +2466,9 @@ pub mod operations {
             T: Into<Option<&'a ::chrono::DateTime<::chrono::offset::Utc>>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "end_time", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "end_time", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("end_time"))
             }
@@ -2482,7 +2479,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -2493,7 +2492,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -2504,7 +2507,11 @@ pub mod operations {
             T: Into<Option<&'a ::chrono::DateTime<::chrono::offset::Utc>>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "start_time", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "start_time",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("start_time"))
             }
@@ -2586,7 +2593,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -2597,7 +2606,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -2608,7 +2621,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -2920,7 +2935,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -2931,7 +2948,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -2942,7 +2963,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -3268,7 +3291,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -3279,7 +3304,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -3290,7 +3319,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -3738,7 +3769,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -3749,7 +3782,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -3760,7 +3797,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -4314,7 +4353,11 @@ pub mod operations {
             T: Into<Option<u64>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "from_start", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "from_start",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("from_start"))
             }
@@ -4325,7 +4368,11 @@ pub mod operations {
             T: Into<Option<u64>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "max_bytes", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "max_bytes",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("max_bytes"))
             }
@@ -4336,7 +4383,11 @@ pub mod operations {
             T: Into<Option<u64>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "most_recent", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "most_recent",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("most_recent"))
             }
@@ -4874,7 +4925,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -4885,7 +4938,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -4896,7 +4953,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -5208,7 +5267,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -5219,7 +5280,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -5230,7 +5295,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -5812,7 +5879,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -5823,7 +5892,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -5834,7 +5907,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -6307,7 +6382,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -6318,7 +6395,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -6329,7 +6410,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -6832,7 +6915,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -6843,7 +6928,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -6854,7 +6943,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -7328,7 +7419,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -7339,7 +7432,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -7350,7 +7447,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -7530,7 +7629,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -7541,7 +7642,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -7722,7 +7827,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -7733,7 +7840,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -7744,7 +7855,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -7810,7 +7923,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -7821,7 +7936,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -7832,7 +7951,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -8257,7 +8378,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -8268,7 +8391,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -8279,7 +8406,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -8521,7 +8650,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -8532,7 +8663,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -8543,7 +8678,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -8609,7 +8746,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -8620,7 +8759,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -8631,7 +8774,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -8758,7 +8903,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -8769,7 +8916,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -8780,7 +8931,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -8916,7 +9069,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -8927,7 +9082,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -8938,7 +9097,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -9004,7 +9165,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -9015,7 +9178,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -9026,7 +9193,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -9266,7 +9435,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -9277,7 +9448,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -9288,7 +9463,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -9601,7 +9778,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -9612,7 +9791,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -9864,7 +10047,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -9875,7 +10060,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -10058,14 +10247,18 @@ pub mod operations {
             T: Into<Option<&'a ::chrono::DateTime<::chrono::offset::Utc>>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "end_time", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "end_time", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("end_time"))
             }
         }
 
         pub fn id(self, value: &::uuid::Uuid) -> Self {
-            Self(match_query_param(self.0, "id", &value))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "id", &value,
+            ))
         }
 
         pub fn limit<T>(self, value: T) -> Self
@@ -10073,7 +10266,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -10084,7 +10279,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -10095,7 +10294,11 @@ pub mod operations {
             T: Into<Option<&'a ::chrono::DateTime<::chrono::offset::Utc>>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "start_time", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "start_time",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("start_time"))
             }
@@ -10275,7 +10478,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -10286,7 +10491,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -10297,7 +10506,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -10423,7 +10634,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -10434,7 +10647,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -10445,7 +10662,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -10692,7 +10911,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -10703,7 +10924,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -10714,7 +10939,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -11259,7 +11486,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -11270,7 +11499,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -11281,7 +11514,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -11420,7 +11655,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -11431,7 +11668,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -11442,7 +11683,9 @@ pub mod operations {
             T: Into<Option<types::NameSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -11568,7 +11811,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -11579,7 +11824,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -11645,7 +11894,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -11656,7 +11907,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -11667,7 +11922,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -11733,7 +11990,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -11744,7 +12003,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -11755,7 +12018,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -11766,7 +12033,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -11777,7 +12046,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -11843,14 +12114,20 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
         }
 
         pub fn project(self, value: &types::NameOrId) -> Self {
-            Self(match_query_param(self.0, "project", &value))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "project", &value,
+            ))
         }
 
         pub fn body(self, value: &types::DiskCreate) -> Self {
@@ -11922,7 +12199,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -11933,7 +12214,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12004,7 +12287,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12015,7 +12302,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12076,7 +12365,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -12087,7 +12378,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12098,7 +12393,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -12109,7 +12408,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12120,7 +12421,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -12186,14 +12489,20 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
         }
 
         pub fn project(self, value: &types::NameOrId) -> Self {
-            Self(match_query_param(self.0, "project", &value))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "project", &value,
+            ))
         }
 
         pub fn body(self, value: &types::InstanceCreate) -> Self {
@@ -12265,7 +12574,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12276,7 +12589,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12347,7 +12662,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12358,7 +12677,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12425,7 +12746,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -12436,7 +12759,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12447,7 +12774,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -12458,7 +12789,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12469,7 +12802,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -12544,7 +12879,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12555,7 +12894,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12634,7 +12975,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12645,7 +12990,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12721,7 +13068,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12732,7 +13083,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12808,7 +13161,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12819,7 +13176,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -12894,7 +13253,11 @@ pub mod operations {
             T: Into<Option<u64>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "from_start", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "from_start",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("from_start"))
             }
@@ -12905,7 +13268,11 @@ pub mod operations {
             T: Into<Option<u64>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "max_bytes", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "max_bytes",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("max_bytes"))
             }
@@ -12916,7 +13283,11 @@ pub mod operations {
             T: Into<Option<u64>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "most_recent", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "most_recent",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("most_recent"))
             }
@@ -12927,7 +13298,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -12938,7 +13313,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -13011,7 +13388,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -13022,7 +13403,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -13089,7 +13472,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -13100,7 +13487,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -13172,7 +13561,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -13183,7 +13576,9 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "project", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "project", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("project"))
             }
@@ -13249,7 +13644,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -13260,7 +13657,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -13271,7 +13672,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -13706,7 +14109,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -13717,7 +14122,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -13728,7 +14137,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -13739,7 +14152,9 @@ pub mod operations {
             T: Into<Option<types::NameOrIdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -13801,7 +14216,11 @@ pub mod operations {
         }
 
         pub fn organization(self, value: &types::NameOrId) -> Self {
-            Self(match_query_param(self.0, "organization", &value))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0,
+                "organization",
+                &value,
+            ))
         }
 
         pub fn body(self, value: &types::ProjectCreate) -> Self {
@@ -13873,7 +14292,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -13944,7 +14367,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -14019,7 +14446,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -14086,7 +14517,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -14158,7 +14593,11 @@ pub mod operations {
             T: Into<Option<&'a types::NameOrId>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "organization", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "organization",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("organization"))
             }
@@ -14228,7 +14667,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -14239,7 +14680,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -14250,7 +14695,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -14316,7 +14763,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -14327,7 +14776,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -14338,7 +14791,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }
@@ -14627,7 +15082,9 @@ pub mod operations {
             T: Into<Option<::std::num::NonZeroU32>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "limit", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "limit", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("limit"))
             }
@@ -14638,7 +15095,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "page_token", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "page_token",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("page_token"))
             }
@@ -14649,7 +15110,9 @@ pub mod operations {
             T: Into<Option<types::IdSortMode>>,
         {
             if let Some(value) = value.into() {
-                Self(match_query_param(self.0, "sort_by", &value))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "sort_by", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("sort_by"))
             }

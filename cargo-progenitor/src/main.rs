@@ -6,9 +6,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 use clap::{Parser, ValueEnum};
 use openapiv3::OpenAPI;
+use progenitor::codespace::{Codespace, Dependency};
 use progenitor::{GenerationSettings, Generator, InterfaceStyle, TagStyle};
 use progenitor_impl::space_out_items;
 
@@ -116,192 +117,127 @@ fn main() -> Result<()> {
     let CargoCli::Progenitor(args) = CargoCli::parse();
     let api = load_api(&args.input)?;
 
-    let mut builder = Generator::new(
+    let builder = Generator::build(
         GenerationSettings::default()
             .with_interface(args.interface.into())
             .with_tag(args.tags.into()),
+        &api,
+    )?;
+
+    let sdk = builder.generate_sdk();
+    let deps = dependencies(&sdk, args.include_client)?;
+    let typespace = builder.typespace();
+
+    println!("-----------------------------------------------------");
+    println!(" TYPE SPACE");
+    println!("-----------------------------------------------------");
+    for (idx, typ) in typespace.iter_types().enumerate() {
+        println!("{:>4}  {}", idx, typ.name());
+    }
+    println!("-----------------------------------------------------");
+    println!();
+
+    let name = &args.name;
+    let version = &args.version;
+
+    // Create the top-level crate directory:
+    let root = PathBuf::from(&args.output);
+    std::fs::create_dir_all(&root)?;
+
+    // Write the Cargo.toml file:
+    let mut toml = root.clone();
+    toml.push("Cargo.toml");
+
+    let mut tomlout = format!(
+        "[package]\n\
+            name = \"{}\"\n\
+            version = \"{}\"\n\
+            edition = \"2024\"\n\
+            license = \"{}\"\n",
+        name, version, &args.license_name,
     );
+    if let Some(registry_name) = args.registry_name {
+        tomlout.extend(format!("publish = [\"{}\"]\n", registry_name).chars());
+    }
+    tomlout.push('\n');
+    tomlout.push_str(&deps.to_toml_dependencies());
+    tomlout.push('\n');
 
-    match builder.generate_tokens(&api) {
-        Ok(api_code) => {
-            let type_space = builder.get_type_space();
+    save(&toml, tomlout.as_str())?;
 
-            println!("-----------------------------------------------------");
-            println!(" TYPE SPACE");
-            println!("-----------------------------------------------------");
-            for (idx, type_entry) in type_space.iter_types().enumerate() {
-                let n = type_entry.describe();
-                println!("{:>4}  {}", idx, n);
-            }
-            println!("-----------------------------------------------------");
-            println!();
+    let api_code = sdk.into_stream();
 
-            let name = &args.name;
-            let version = &args.version;
+    // Create the src/ directory:
+    let mut src = root;
+    src.push("src");
+    std::fs::create_dir_all(&src)?;
 
-            // Create the top-level crate directory:
-            let root = PathBuf::from(&args.output);
-            std::fs::create_dir_all(&root)?;
+    // Create the Rust source file containing the generated client:
+    let lib_code = if args.include_client {
+        format!("mod progenitor_client;\n\n{}", api_code)
+    } else {
+        api_code.to_string()
+    };
+    let lib_code = reformat_code(lib_code);
 
-            // Write the Cargo.toml file:
-            let mut toml = root.clone();
-            toml.push("Cargo.toml");
+    let mut librs = src.clone();
+    librs.push("lib.rs");
+    save(librs, lib_code.as_str())?;
 
-            let mut tomlout = format!(
-                "[package]\n\
-                name = \"{}\"\n\
-                version = \"{}\"\n\
-                edition = \"2024\"\n\
-                license = \"{}\"\n",
-                name, version, &args.license_name,
-            );
-            if let Some(registry_name) = args.registry_name {
-                tomlout.extend(format!("publish = [\"{}\"]\n", registry_name).chars());
-            }
-            tomlout.extend(
-                format!(
-                    "\n\
-                [dependencies]\n\
-                {}\n\
-                \n",
-                    dependencies(builder, args.include_client).join("\n"),
-                )
-                .chars(),
-            );
-
-            save(&toml, tomlout.as_str())?;
-
-            // Create the src/ directory:
-            let mut src = root;
-            src.push("src");
-            std::fs::create_dir_all(&src)?;
-
-            // Create the Rust source file containing the generated client:
-            let lib_code = if args.include_client {
-                format!("mod progenitor_client;\n\n{}", api_code)
-            } else {
-                api_code.to_string()
-            };
-            let lib_code = reformat_code(lib_code);
-
-            let mut librs = src.clone();
-            librs.push("lib.rs");
-            save(librs, lib_code.as_str())?;
-
-            // Create the Rust source file containing the support code:
-            if args.include_client {
-                let progenitor_client_code = progenitor_client::code();
-                let mut clientrs = src;
-                clientrs.push("progenitor_client.rs");
-                save(clientrs, progenitor_client_code)?;
-            }
-        }
-
-        Err(e) => {
-            println!("gen fail: {:?}", e);
-            bail!("generation experienced errors");
-        }
+    // Create the Rust source file containing the support code:
+    if args.include_client {
+        let progenitor_client_code = progenitor_client::code();
+        let mut clientrs = src;
+        clientrs.push("progenitor_client.rs");
+        save(clientrs, progenitor_client_code)?;
     }
 
     Ok(())
 }
 
-// Indirect dependencies may or may not be preserved in built's output so we
-// manually encode the versions. We need to take care to update this
-// particularly when generated code depends on particular dependency versions.
-struct Dependencies {
-    base64: &'static str,
-    bytes: &'static str,
-    chrono: &'static str,
-    futures: &'static str,
-    percent_encoding: &'static str,
-    rand: &'static str,
-    regress: &'static str,
-    reqwest: &'static str,
-    serde: &'static str,
-    serde_json: &'static str,
-    serde_urlencoded: &'static str,
-    uuid: &'static str,
-}
+/// The generated crate's dependencies, except that with `--include-client` the
+/// progenitor-client code is a module of the crate, so the crate takes on that
+/// code's dependencies in place of progenitor-client.
+fn dependencies(sdk: &Codespace, include_client: bool) -> Result<Codespace> {
+    let mut deps = Codespace::default();
+    for dep in sdk
+        .dependencies()
+        .filter(|dep| !include_client || dep.name != "progenitor-client")
+    {
+        deps.add_dependency(dep.clone())?;
+    }
 
-static DEPENDENCIES: Dependencies = Dependencies {
-    base64: "0.22",
-    bytes: "1.9",
-    chrono: "0.4",
-    futures: "0.3",
-    percent_encoding: "2.3",
-    rand: "0.8",
-    regress: "0.10",
-    reqwest: "0.13",
-    serde: "1.0",
-    serde_json: "1.0",
-    serde_urlencoded: "0.7",
-    uuid: "1.0",
-};
-
-pub fn dependencies(builder: Generator, include_client: bool) -> Vec<String> {
-    let mut deps = vec![
-        format!("bytes = \"{}\"", DEPENDENCIES.bytes),
-        format!("futures-core = \"{}\"", DEPENDENCIES.futures),
-        format!(
-            "reqwest = {{ version = \"{}\", default-features=false, features = [\"json\", \"query\", \"stream\"] }}",
-            DEPENDENCIES.reqwest,
-        ),
-        format!(
-            "serde = {{ version = \"{}\", features = [\"derive\"] }}",
-            DEPENDENCIES.serde,
-        ),
-        format!("serde_urlencoded = \"{}\"", DEPENDENCIES.serde_urlencoded),
-    ];
-
-    let type_space = builder.get_type_space();
-    let mut needs_serde_json = false;
-
+    // Indirect dependencies may or may not be preserved in built's output so we
+    // manually encode the versions. We need to take care to update this
+    // particularly when generated code depends on particular dependency
+    // versions.
     if include_client {
         // code included from progenitor-client needs extra dependencies
-        deps.push(format!(
-            "percent-encoding = \"{}\"",
-            DEPENDENCIES.percent_encoding
-        ));
-        needs_serde_json = true;
-    } else {
-        let crate_version =
-            if let (false, Some(value)) = (is_non_release(), option_env!("CARGO_PKG_VERSION")) {
-                value
-            } else {
-                "*"
-            };
-        let client_version_dep = format!("progenitor-client = \"{}\"", crate_version);
-        deps.push(client_version_dep);
+        deps.add_dependency(pinned("bytes", "1.9"))?;
+        deps.add_dependency(pinned("futures-core", "0.3"))?;
+        deps.add_dependency(pinned("percent-encoding", "2.3"))?;
+        deps.add_dependency(Dependency {
+            default_features: Some(false),
+            features: ["json", "query", "stream"]
+                .iter()
+                .map(|feature| feature.to_string())
+                .collect(),
+            ..pinned("reqwest", "0.13")
+        })?;
+        deps.add_dependency(pinned("serde", "1.0"))?;
+        deps.add_dependency(pinned("serde_json", "1.0"))?;
+        deps.add_dependency(pinned("serde_urlencoded", "0.7"))?;
     }
 
-    if type_space.uses_regress() {
-        deps.push(format!("regress = \"{}\"", DEPENDENCIES.regress));
+    Ok(deps)
+}
+
+/// A dependency on `name` at the version this generator is tested against.
+fn pinned(name: &str, version: &str) -> Dependency {
+    Dependency {
+        version: version.parse().expect("the pinned versions parse"),
+        ..Dependency::new(name)
     }
-    if type_space.uses_uuid() {
-        deps.push(format!(
-            "uuid = {{ version = \"{}\", features = [\"serde\", \"v4\"] }}",
-            DEPENDENCIES.uuid
-        ));
-    }
-    if type_space.uses_chrono() {
-        deps.push(format!(
-            "chrono = {{ version = \"{}\", default-features=false, features = [\"serde\"] }}",
-            DEPENDENCIES.chrono
-        ));
-    }
-    if builder.uses_futures() {
-        deps.push(format!("futures = \"{}\"", DEPENDENCIES.futures));
-    }
-    if builder.uses_websockets() {
-        deps.push(format!("base64 = \"{}\"", DEPENDENCIES.base64));
-        deps.push(format!("rand = \"{}\"", DEPENDENCIES.rand));
-    }
-    if type_space.uses_serde_json() || needs_serde_json {
-        deps.push(format!("serde_json = \"{}\"", DEPENDENCIES.serde_json));
-    }
-    deps.sort_unstable();
-    deps
 }
 
 fn load_api<P>(p: P) -> Result<OpenAPI>

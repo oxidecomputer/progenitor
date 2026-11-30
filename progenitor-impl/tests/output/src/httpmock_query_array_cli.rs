@@ -17,14 +17,21 @@ impl<T: CliConfig> Cli<T> {
     }
 
     pub fn cli_list_widgets() -> ::clap::Command {
-        ::clap::Command::new("").arg(
-            ::clap::Arg::new("tags")
-                .long("tags")
-                .value_parser(::clap::value_parser!(
-                    ::std::vec::Vec<::std::string::String>
-                ))
-                .required(true),
-        )
+        ::clap::Command::new("")
+            .arg(
+                ::clap::Arg::new("label")
+                    .long("label")
+                    .value_parser(::clap::value_parser!(::std::string::String))
+                    .required(false),
+            )
+            .arg(
+                ::clap::Arg::new("tags")
+                    .long("tags")
+                    .value_parser(::clap::value_parser!(
+                        ::std::vec::Vec<::std::string::String>
+                    ))
+                    .required(true),
+            )
     }
 
     pub async fn execute(
@@ -39,6 +46,10 @@ impl<T: CliConfig> Cli<T> {
 
     pub async fn execute_list_widgets(&self, matches: &::clap::ArgMatches) -> anyhow::Result<()> {
         let mut request = self.client.list_widgets();
+        if let Some(value) = matches.get_one::<::std::string::String>("label") {
+            request = request.label(value.clone());
+        }
+
         if let Some(value) = matches.get_one::<::std::vec::Vec<::std::string::String>>("tags") {
             request = request.tags(value.clone());
         }
@@ -76,6 +87,9 @@ pub trait CliConfig {
     where
         T: std::clone::Clone + schemars::JsonSchema + serde::Serialize + std::fmt::Debug;
     fn list_end_error<T>(&self, value: &Error<T>)
+    where
+        T: std::clone::Clone + schemars::JsonSchema + serde::Serialize + std::fmt::Debug;
+    fn json_body_schema<T>(&self)
     where
         T: std::clone::Clone + schemars::JsonSchema + serde::Serialize + std::fmt::Debug;
     fn execute_list_widgets(

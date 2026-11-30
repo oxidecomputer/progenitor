@@ -1,13 +1,19 @@
 [package]
 name = "progenitor-client"
-version = "0.15.1"
+version = "0.17.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository = "https://github.com/oxidecomputer/progenitor.git"
 description = "An OpenAPI client generator - client support"
 
+[features]
+httpmock = ["dep:form_urlencoded", "dep:httpmock", "dep:regex"]
+
 [dependencies]
+form_urlencoded = { workspace = true, optional = true }
+httpmock = { workspace = true, optional = true }
+regex = { workspace = true, optional = true }
 bytes = { workspace = true }
 futures-core = { workspace = true }
 percent-encoding = { workspace = true }

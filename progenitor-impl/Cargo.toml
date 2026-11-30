@@ -1,6 +1,6 @@
 [package]
 name = "progenitor-impl"
-version = "0.15.1"
+version = "0.17.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -21,6 +21,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
 thiserror = { workspace = true }
+codespace = { workspace = true }
 typify = { workspace = true }
 unicode-ident = { workspace = true }
 
@@ -31,7 +32,7 @@ futures = { workspace = true }
 http = { workspace = true }
 httpmock = { workspace = true }
 hyper = { workspace = true }
-progenitor-client = { workspace = true }
+progenitor-client = { workspace = true, features = ["httpmock"] }
 reqwest = { workspace = true }
 rustfmt-wrapper = { workspace = true }
 semver = { workspace = true }

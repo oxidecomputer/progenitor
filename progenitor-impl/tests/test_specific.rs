@@ -1,4 +1,4 @@
-// Copyright 2024 Oxide Computer Company
+// Copyright 2026 Oxide Computer Company
 
 use dropshot::{
     ApiDescription, Body, ConfigDropshot, ConfigLogging, ConfigLoggingLevel, EmptyScanParams,
@@ -17,8 +17,8 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-fn generate_formatted(generator: &mut Generator, spec: &OpenAPI) -> String {
-    let content = generator.generate_tokens(spec).unwrap();
+fn generate_formatted(progenitor: &Generator) -> String {
+    let content = progenitor.generate_sdk().into_stream();
     let rustfmt_config = rustfmt_wrapper::config::Config {
         normalize_doc_attributes: Some(true),
         wrap_comments: Some(true),
@@ -78,8 +78,8 @@ fn test_renamed_parameters() {
 
     let spec = serde_json::from_str::<OpenAPI>(out).unwrap();
 
-    let mut generator = Generator::default();
-    let output = generate_formatted(&mut generator, &spec);
+    let generator = Generator::build(&GenerationSettings::default(), &spec).unwrap();
+    let output = generate_formatted(&generator);
     expectorate::assert_contents(
         format!("tests/output/src/{}.rs", "test_renamed_parameters"),
         &output,
@@ -109,8 +109,8 @@ fn test_freeform_response() {
     let out = from_utf8(&out).unwrap();
     let spec = serde_json::from_str::<OpenAPI>(out).unwrap();
 
-    let mut generator = Generator::default();
-    let output = generate_formatted(&mut generator, &spec);
+    let generator = Generator::build(&GenerationSettings::default(), &spec).unwrap();
+    let output = generate_formatted(&generator);
     expectorate::assert_contents(
         format!("tests/output/src/{}.rs", "test_freeform_response"),
         &output,
@@ -163,16 +163,19 @@ fn test_default_params() {
     let out = from_utf8(&out).unwrap();
     let spec = serde_json::from_str::<OpenAPI>(out).unwrap();
 
-    let mut generator = Generator::default();
-    let output = generate_formatted(&mut generator, &spec);
+    let generator = Generator::build(&GenerationSettings::default(), &spec).unwrap();
+    let output = generate_formatted(&generator);
     expectorate::assert_contents(
         format!("tests/output/src/{}.rs", "test_default_params_positional"),
         &output,
     );
 
-    let mut generator =
-        Generator::new(GenerationSettings::default().with_interface(InterfaceStyle::Builder));
-    let output = generate_formatted(&mut generator, &spec);
+    let generator = Generator::build(
+        GenerationSettings::default().with_interface(InterfaceStyle::Builder),
+        &spec,
+    )
+    .unwrap();
+    let output = generate_formatted(&generator);
     expectorate::assert_contents(
         format!("tests/output/src/{}.rs", "test_default_params_builder"),
         &output,
@@ -233,16 +236,22 @@ async fn test_stream_pagination() {
     let spec = serde_json::from_str::<OpenAPI>(out).unwrap();
 
     // Test both interface styles.
-    let mut generator =
-        Generator::new(GenerationSettings::new().with_interface(InterfaceStyle::Positional));
-    let output = generate_formatted(&mut generator, &spec);
+    let generator = Generator::build(
+        GenerationSettings::new().with_interface(InterfaceStyle::Positional),
+        &spec,
+    )
+    .unwrap();
+    let output = generate_formatted(&generator);
     expectorate::assert_contents(
         format!("tests/output/src/{TEST_NAME}_positional.rs"),
         &output,
     );
-    let mut generator =
-        Generator::new(GenerationSettings::new().with_interface(InterfaceStyle::Builder));
-    let output = generate_formatted(&mut generator, &spec);
+    let generator = Generator::build(
+        GenerationSettings::new().with_interface(InterfaceStyle::Builder),
+        &spec,
+    )
+    .unwrap();
+    let output = generate_formatted(&generator);
     expectorate::assert_contents(format!("tests/output/src/{TEST_NAME}_builder.rs"), &output);
 
     // Run the Dropshot server.
@@ -281,7 +290,7 @@ async fn test_stream_pagination() {
         include!("output/src/test_stream_pagination_positional.rs");
     }
 
-    let client = gen_client_positional::Client::new(&server_addr);
+    let client = gen_client_positional::Client::new(&server_addr).expect("failed to create client");
 
     let page_limit = 10.try_into().unwrap();
     let mut stream = client.paginated_u32s_stream(Some(page_limit));
@@ -326,7 +335,7 @@ async fn test_stream_pagination() {
         include!("output/src/test_stream_pagination_builder.rs");
     }
 
-    let client = gen_client_builder::Client::new(&server_addr);
+    let client = gen_client_builder::Client::new(&server_addr).expect("failed to create client");
 
     let mut stream = client.paginated_u32s().limit(page_limit).stream();
 

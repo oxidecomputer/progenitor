@@ -2,19 +2,16 @@
 
 //! Generation of mocking extensions for `httpmock`
 
-use openapiv3::OpenAPI;
 use proc_macro2::TokenStream;
 use quote::{ToTokens, format_ident, quote};
 
 use crate::{
-    Generator, Result,
+    Generator,
     method::{
         BodyContentType, HttpMethod, OperationParameter, OperationParameterKind,
-        OperationParameterType, OperationResponse, OperationResponseStatus,
+        OperationParameterType, OperationResponse, OperationResponseKind, OperationResponseStatus,
     },
-    to_schema::ToSchema,
     util::{Case, sanitize},
-    validate_openapi,
 };
 
 struct MockOp {
@@ -30,33 +27,11 @@ impl Generator {
     /// The `crate_path` parameter should be a valid Rust path corresponding to
     /// the SDK. This can include `::` and instances of `-` in the crate name
     /// should be converted to `_`.
-    pub fn httpmock(&mut self, spec: &OpenAPI, crate_path: &str) -> Result<TokenStream> {
-        validate_openapi(spec)?;
-
-        // Convert our components dictionary to schemars
-        let schemas = spec.components.iter().flat_map(|components| {
-            components
-                .schemas
-                .iter()
-                .map(|(name, ref_or_schema)| (name.clone(), ref_or_schema.to_schema()))
-        });
-
-        self.type_space.add_ref_types(schemas)?;
-
-        let raw_methods = spec
-            .paths
-            .iter()
-            .flat_map(|(path, ref_or_item)| {
-                // Exclude externally defined path items.
-                let item = ref_or_item.as_item().unwrap();
-                item.iter().map(move |(method, operation)| {
-                    (path.as_str(), method, operation, &item.parameters)
-                })
-            })
-            .map(|(path, method, operation, path_parameters)| {
-                self.process_operation(operation, &spec.components, path, method, path_parameters)
-            })
-            .collect::<Result<Vec<_>>>()?;
+    ///
+    /// The codespace tracks dependencies; see
+    /// [`codespace::Codespace::dependencies`].
+    pub fn generate_httpmock(&self, crate_path: &str) -> codespace::Codespace {
+        let raw_methods = &self.raw_methods;
 
         let methods = raw_methods
             .iter()
@@ -72,50 +47,6 @@ impl Generator {
         let then = methods.iter().map(|op| &op.then).collect::<Vec<_>>();
         let then_impl = methods.iter().map(|op| &op.then_impl).collect::<Vec<_>>();
 
-        // Only emit the query parameter helper if some operation uses it.
-        let has_query_params = raw_methods.iter().any(|method| {
-            method
-                .params
-                .iter()
-                .any(|param| matches!(param.kind, OperationParameterKind::Query(_)))
-        });
-        let query_helper = has_query_params.then(|| {
-            quote! {
-                /// Match the query parameter `name` against exactly the pairs
-                /// that the client would send for `value`. Each pair must
-                /// appear as many times as the client would send it, and no
-                /// other values may be present for those keys. If the client
-                /// would send nothing, the parameter must be absent.
-                fn match_query_param<T: ::serde::Serialize>(
-                    mut when: ::httpmock::When,
-                    name: &str,
-                    value: &T,
-                ) -> ::httpmock::When {
-                    let pairs = ::progenitor_client::query_param_pairs(name, value)
-                        .expect("failed to serialize query param");
-                    if pairs.is_empty() {
-                        return when.query_param_missing(name);
-                    }
-
-                    let exact = |s: &str| format!("^{}$", regex::escape(s));
-                    let mut key_counts = ::std::collections::BTreeMap::<&str, usize>::new();
-                    let mut pair_counts =
-                        ::std::collections::BTreeMap::<(&str, &str), usize>::new();
-                    for (key, value) in &pairs {
-                        *key_counts.entry(key.as_str()).or_default() += 1;
-                        *pair_counts.entry((key.as_str(), value.as_str())).or_default() += 1;
-                    }
-                    for ((key, value), count) in pair_counts {
-                        when = when.query_param_count(exact(key), exact(value), count);
-                    }
-                    for (key, count) in key_counts {
-                        when = when.query_param_count(exact(key), "(?s).*", count);
-                    }
-                    when
-                }
-            }
-        });
-
         let crate_path = syn::TypePath {
             attrs: Default::default(),
             qself: None,
@@ -123,7 +54,7 @@ impl Generator {
                 .unwrap_or_else(|_| panic!("{} is not a valid identifier", crate_path)),
         };
 
-        let code = quote! {
+        let operations = quote! {
             pub mod operations {
 
                 //! [`When`](::httpmock::When) and [`Then`](::httpmock::Then)
@@ -133,8 +64,6 @@ impl Generator {
 
                 use #crate_path::*;
 
-                #query_helper
-
                 #(
                     pub struct #when(::httpmock::When);
                     #when_impl
@@ -143,7 +72,9 @@ impl Generator {
                     #then_impl
                 )*
             }
+        };
 
+        let ext = quote! {
             /// An extension trait for [`MockServer`](::httpmock::MockServer) that
             /// adds a method for each operation. These are the equivalent of
             /// type-checked [`mock()`](::httpmock::MockServer::mock) calls.
@@ -171,10 +102,48 @@ impl Generator {
                 )*
             }
         };
-        Ok(code)
+
+        let mut cs = codespace::Codespace::default();
+        let root = cs.get_root_mod();
+        root.add_item("", operations);
+        root.add_item("MockServerExt", ext);
+
+        // Do any methods have raw body parameters or raw responses? If so, we
+        // need to add `serde_json` to the dependencies.
+        if raw_methods.iter().any(|method| {
+            method.params.iter().any(|param| {
+                matches!(
+                    (&param.typ, &param.kind),
+                    (
+                        OperationParameterType::RawBody,
+                        OperationParameterKind::Body(BodyContentType::OctetStream)
+                    )
+                )
+            }) || method
+                .responses
+                .iter()
+                .any(|response| matches!(response.typ, OperationResponseKind::Raw))
+        }) {
+            crate::dependencies::register(&mut cs, ["serde_json"]);
+        }
+        if raw_methods
+            .iter()
+            .flat_map(|method| &method.params)
+            .any(|param| matches!(param.kind, OperationParameterKind::Query(_)))
+        {
+            cs.add_dependency(codespace::Dependency {
+                features: vec!["httpmock".into()],
+                ..codespace::Dependency::new("progenitor-client")
+            })
+            .expect("fresh dependency registration");
+        }
+        crate::dependencies::register(&mut cs, ["httpmock", "regex"]);
+
+        cs
     }
 
-    fn httpmock_method(&mut self, method: &crate::method::OperationMethod) -> MockOp {
+    fn httpmock_method(&self, method: &crate::method::OperationMethod) -> MockOp {
+        let typespace = self.typespace();
         let when_name = sanitize(&format!("{}-when", method.operation_id), Case::Pascal);
         let when = format_ident!("{}", when_name).to_token_stream();
         let then_name = sanitize(&format!("{}-then", method.operation_id), Case::Pascal);
@@ -204,11 +173,9 @@ impl Generator {
                  description: _,
              }| {
                 let arg_type_name = match typ {
-                    OperationParameterType::Type(arg_type_id) => self
-                        .type_space
+                    OperationParameterType::Type(arg_type_id) => typespace
                         .get_type(arg_type_id)
-                        .unwrap()
-                        .parameter_ident(),
+                        .parameter_ident(Some(crate::TYPES_MOD), None),
                     OperationParameterType::RawBody => match kind {
                         OperationParameterKind::Body(BodyContentType::OctetStream) => quote! {
                             ::serde_json::Value
@@ -237,7 +204,7 @@ impl Generator {
                     OperationParameterKind::Query(true) => (
                         true,
                         quote! {
-                            Self(match_query_param(self.0, #api_name, &value))
+                            Self(::progenitor_client::httpmock::match_query_param(self.0, #api_name, &value))
                         },
                     ),
                     OperationParameterKind::Header(true) => (
@@ -251,7 +218,7 @@ impl Generator {
                         false,
                         quote! {
                             if let Some(value) = value.into() {
-                                Self(match_query_param(self.0, #api_name, &value))
+                                Self(::progenitor_client::httpmock::match_query_param(self.0, #api_name, &value))
                             } else {
                                 Self(self.0.query_param_missing(#api_name))
                             }
@@ -360,8 +327,8 @@ impl Generator {
              }| {
                 let (value_param, value_use) = match typ {
                     crate::method::OperationResponseKind::Type(arg_type_id) => {
-                        let arg_type = self.type_space.get_type(arg_type_id).unwrap();
-                        let arg_type_ident = arg_type.parameter_ident();
+                        let arg_type = typespace.get_type(arg_type_id);
+                        let arg_type_ident = arg_type.parameter_ident(Some(crate::TYPES_MOD), None);
                         (
                             quote! {
                                 value: #arg_type_ident,

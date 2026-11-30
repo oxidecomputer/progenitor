@@ -578,23 +578,6 @@ pub fn encode_path(pc: &str) -> String {
 }
 
 #[doc(hidden)]
-/// Serialize a query parameter value into decoded `(key, value)` pairs using
-/// the same rules as [`QueryParam`].
-///
-/// Intended for generated clients and mocks; values are not percent-encoded.
-pub fn query_param_pairs<T>(name: &str, value: &T) -> Result<Vec<(String, String)>, String>
-where
-    T: Serialize,
-{
-    let query =
-        serde_urlencoded::to_string(QueryParam::new(name, value)).map_err(|err| err.to_string())?;
-    if query.is_empty() {
-        return Ok(Vec::new());
-    }
-    serde_urlencoded::from_str::<Vec<(String, String)>>(&query).map_err(|err| err.to_string())
-}
-
-#[doc(hidden)]
 pub trait RequestBuilderExt<E> {
     fn form_urlencoded<T: Serialize + ?Sized>(self, body: &T) -> Result<RequestBuilder, Error<E>>;
 }
@@ -636,14 +619,17 @@ where
         let serializer = QuerySerializer {
             inner,
             name: self.name,
+            is_sequence: None,
         };
         self.value.serialize(serializer)
     }
 }
 
 pub(crate) struct QuerySerializer<'a, S> {
-    inner: S,
-    name: &'a str,
+    pub(crate) inner: S,
+    pub(crate) name: &'a str,
+    // Mock matching distinguishes a scalar from a one-element sequence.
+    pub(crate) is_sequence: Option<&'a mut bool>,
 }
 
 macro_rules! serialize_scalar {
@@ -751,6 +737,9 @@ where
     }
 
     fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, Self::Error> {
+        if let Some(is_sequence) = self.is_sequence {
+            *is_sequence = true;
+        }
         let Self { inner, name, .. } = self;
         Ok(QuerySeq {
             inner: inner.serialize_seq(len)?,

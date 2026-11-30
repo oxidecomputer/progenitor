@@ -26,7 +26,9 @@ async fn hits(expected: &[&str], query: &str) -> usize {
         when.tags(&expected);
         then.no_content();
     });
-    let _ = reqwest::get(format!("{}/widgets{query}", server.base_url())).await;
+    reqwest::get(format!("{}/widgets{query}", server.base_url()))
+        .await
+        .unwrap();
     mock.calls_async().await
 }
 
@@ -41,6 +43,7 @@ async fn test_httpmock_query_array_matches_client() {
     });
 
     Client::new(&server.base_url())
+        .unwrap()
         .list_widgets()
         .tags(expected.clone())
         .send()
@@ -67,6 +70,7 @@ async fn test_httpmock_query_array_literal() {
     assert_eq!(hits(&["a.c"], "?tags=a.c").await, 1);
     assert_eq!(hits(&["a.c"], "?tags=abc").await, 0);
     assert_eq!(hits(&["a"], "?tags=ab").await, 0);
+    assert_eq!(hits(&["a"], "?tags=a&tags=b").await, 0);
 }
 
 /// An empty array means the client sends no parameter at all.
@@ -74,4 +78,20 @@ async fn test_httpmock_query_array_literal() {
 async fn test_httpmock_query_array_empty() {
     assert_eq!(hits(&[], "").await, 1);
     assert_eq!(hits(&[], "?tags=a").await, 0);
+}
+
+/// Scalar expectations allow additional values for the same key.
+#[tokio::test]
+async fn test_httpmock_query_scalar_presence() {
+    let server = MockServer::start_async().await;
+    let mock = server.list_widgets(|when, then| {
+        when.label("a");
+        then.no_content();
+    });
+    for (query, expected_calls) in [("label=b", 0), ("label=a&label=b", 1)] {
+        reqwest::get(format!("{}/widgets?{query}", server.base_url()))
+            .await
+            .unwrap();
+        mock.assert_calls_async(expected_calls).await;
+    }
 }

@@ -1,7 +1,12 @@
 #[allow(unused_imports)]
-use progenitor_client::{encode_path, ClientHooks, OperationInfo, RequestBuilderExt};
+use progenitor_client::{encode_path, ClientHooks, OperationInfo, QueryParam, RequestBuilderExt};
 #[allow(unused_imports)]
 pub use progenitor_client::{ByteStream, ClientInfo, Error, ResponseValue};
+/// Items consumers will typically use such as the Client.
+pub mod prelude {
+    pub use self::super::Client;
+}
+
 /// Types used as operation parameters and responses.
 #[allow(clippy::all)]
 pub mod types {
@@ -116,6 +121,16 @@ pub mod types {
         }
     }
 
+    impl ::std::str::FromStr for BlockSize {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value
+                .parse::<i64>()
+                .map_err(|e| ::std::string::ToString::to_string(&e).into())
+                .and_then(Self::try_from)
+        }
+    }
+
     impl ::std::convert::TryFrom<i64> for BlockSize {
         type Error = self::error::ConversionError;
         fn try_from(value: i64) -> ::std::result::Result<Self, self::error::ConversionError> {
@@ -142,13 +157,13 @@ pub mod types {
             "BlockSize".to_string()
         }
 
-        fn json_schema(gen: &mut ::schemars::gen::SchemaGenerator) -> ::schemars::schema::Schema {
-            let mut schema = <i64 as ::schemars::JsonSchema>::json_schema(gen).into_object();
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema = <i64 as ::schemars::JsonSchema>::json_schema(g).into_object();
             schema.enum_values = ::std::option::Option::Some(
                 [
-                    ::serde_json::from_str("512").unwrap(),
-                    ::serde_json::from_str("2048").unwrap(),
-                    ::serde_json::from_str("4096").unwrap(),
+                    ::serde_json::Value::Number(::serde_json::Number::from(512i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(2048i64)),
+                    ::serde_json::Value::Number(::serde_json::Number::from(4096i64)),
                 ]
                 .into_iter()
                 .collect(),
@@ -201,20 +216,6 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for ByteCount {
-        type Error = <u64 as ::std::str::FromStr>::Err;
-        fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<String> for ByteCount {
-        type Error = <u64 as ::std::str::FromStr>::Err;
-        fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`Certificate`]
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
@@ -239,8 +240,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`Certificate`](crate::external_api::views::Certificate)
+    ///Create-time parameters for a [`Certificate`](crate::external_api::views::Certificate)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -611,8 +611,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`Disk`](omicron_common::api::external::Disk)
+    ///Create-time parameters for a [`Disk`](omicron_common::api::external::Disk)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -631,9 +630,7 @@ pub mod types {
         }
     }
 
-    ///TODO-v1: Delete this Parameters for the
-    /// [`Disk`](omicron_common::api::external::Disk) to be attached or detached
-    /// to an instance
+    ///TODO-v1: Delete this Parameters for the [`Disk`](omicron_common::api::external::Disk) to be attached or detached to an instance
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -782,8 +779,10 @@ pub mod types {
     )]
     #[serde(tag = "state", content = "instance")]
     pub enum DiskState {
+        ///Disk is being initialized
         #[serde(rename = "creating")]
         Creating,
+        ///Disk is ready but detached from any Instance
         #[serde(rename = "detached")]
         Detached,
         ///Disk is being attached to the given Instance
@@ -795,8 +794,10 @@ pub mod types {
         ///Disk is being detached from the given Instance
         #[serde(rename = "detaching")]
         Detaching(::uuid::Uuid),
+        ///Disk has been destroyed
         #[serde(rename = "destroyed")]
         Destroyed,
+        ///Disk is unavailable
         #[serde(rename = "faulted")]
         Faulted,
     }
@@ -1165,8 +1166,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for an
-    /// [`GlobalImage`](crate::external_api::views::GlobalImage)
+    ///Create-time parameters for an [`GlobalImage`](crate::external_api::views::GlobalImage)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -1615,8 +1615,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for an
-    /// [`Image`](crate::external_api::views::Image)
+    ///Create-time parameters for an [`Image`](crate::external_api::views::Image)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -1663,6 +1662,8 @@ pub mod types {
         Url { url: ::std::string::String },
         #[serde(rename = "snapshot")]
         Snapshot { id: ::uuid::Uuid },
+        ///Boot the Alpine ISO that ships with the Propolis zone. Intended for
+        /// development purposes only.
         #[serde(rename = "you_can_boot_anything_as_long_as_its_alpine")]
         YouCanBootAnythingAsLongAsItsAlpine,
     }
@@ -1738,22 +1739,7 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for InstanceCpuCount {
-        type Error = <u16 as ::std::str::FromStr>::Err;
-        fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<String> for InstanceCpuCount {
-        type Error = <u16 as ::std::str::FromStr>::Err;
-        fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
-            value.parse()
-        }
-    }
-
-    ///Create-time parameters for an
-    /// [`Instance`](omicron_common::api::external::Instance)
+    ///Create-time parameters for an [`Instance`](omicron_common::api::external::Instance)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -1817,8 +1803,7 @@ pub mod types {
         },
     }
 
-    ///Migration parameters for an
-    /// [`Instance`](omicron_common::api::external::Instance)
+    ///Migration parameters for an [`Instance`](omicron_common::api::external::Instance)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -1845,8 +1830,12 @@ pub mod types {
         /// designated the primary interface for the instance.
         #[serde(rename = "create")]
         Create(::std::vec::Vec<NetworkInterfaceCreate>),
+        ///The default networking configuration for an instance is to create a
+        /// single primary interface with an automatically-assigned IP address.
+        /// The IP will be pulled from the Project's default VPC / VPC Subnet.
         #[serde(rename = "default")]
         Default,
+        ///No network interfaces at all will be created for the instance.
         #[serde(rename = "none")]
         None,
     }
@@ -2258,17 +2247,7 @@ pub mod types {
     }
 
     ///An IPv4 subnet, including prefix and subnet mask
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct Ipv4Net(::std::string::String);
     impl ::std::ops::Deref for Ipv4Net {
@@ -2287,12 +2266,20 @@ pub mod types {
     impl ::std::str::FromStr for Ipv4Net {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for Ipv4Net {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new(
+                    ::regress::Regex::with_flags(
                         "^(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\.\
                          ){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])/\
                          ([8-9]|1[0-9]|2[0-9]|3[0-2])$",
+                        "u",
                     )
                     .unwrap()
                 });
@@ -2307,19 +2294,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for Ipv4Net {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for Ipv4Net {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -2328,11 +2308,28 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for Ipv4Net {
+        fn schema_name() -> ::std::string::String {
+            "Ipv4Net".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().pattern = ::std::option::Option::Some(
+                "^(([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\.\
+                 ){3}([0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])/\
+                 ([8-9]|1[0-9]|2[0-9]|3[0-2])$"
+                    .to_string(),
+            );
+            schema.into()
         }
     }
 
@@ -2354,17 +2351,7 @@ pub mod types {
     }
 
     ///An IPv6 subnet, including prefix and subnet mask
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct Ipv6Net(::std::string::String);
     impl ::std::ops::Deref for Ipv6Net {
@@ -2383,11 +2370,19 @@ pub mod types {
     impl ::std::str::FromStr for Ipv6Net {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for Ipv6Net {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new(
+                    ::regress::Regex::with_flags(
                         "^([fF][dD])[0-9a-fA-F]{2}:(([0-9a-fA-F]{1,4}:){6}[0-9a-fA-F]{1,\
                          4}|([0-9a-fA-F]{1,4}:){1,6}:)\\/([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-8])$",
+                        "u",
                     )
                     .unwrap()
                 });
@@ -2402,19 +2397,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for Ipv6Net {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for Ipv6Net {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -2423,11 +2411,27 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for Ipv6Net {
+        fn schema_name() -> ::std::string::String {
+            "Ipv6Net".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().pattern = ::std::option::Option::Some(
+                "^([fF][dD])[0-9a-fA-F]{2}:(([0-9a-fA-F]{1,4}:){6}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,\
+                 4}:){1,6}:)\\/([1-9]|[1-9][0-9]|1[0-1][0-9]|12[0-8])$"
+                    .to_string(),
+            );
+            schema.into()
         }
     }
 
@@ -2450,17 +2454,7 @@ pub mod types {
 
     ///An inclusive-inclusive range of IP ports. The second port may be omitted
     /// to represent a single port
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct L4PortRange(::std::string::String);
     impl ::std::ops::Deref for L4PortRange {
@@ -2479,6 +2473,13 @@ pub mod types {
     impl ::std::str::FromStr for L4PortRange {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for L4PortRange {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             if value.chars().count() > 11usize {
                 return Err("longer than 11 characters".into());
             }
@@ -2487,7 +2488,7 @@ pub mod types {
             }
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new("^[0-9]{1,5}(-[0-9]{1,5})?$").unwrap()
+                    ::regress::Regex::with_flags("^[0-9]{1,5}(-[0-9]{1,5})?$", "u").unwrap()
                 });
             if PATTERN.find(value).is_none() {
                 return Err("doesn't match pattern \"^[0-9]{1,5}(-[0-9]{1,5})?$\"".into());
@@ -2496,19 +2497,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for L4PortRange {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for L4PortRange {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -2517,26 +2511,31 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
         }
     }
 
+    impl ::schemars::JsonSchema for L4PortRange {
+        fn schema_name() -> ::std::string::String {
+            "L4PortRange".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().min_length = ::std::option::Option::Some(1u32);
+            schema.string().max_length = ::std::option::Option::Some(11u32);
+            schema.string().pattern =
+                ::std::option::Option::Some("^[0-9]{1,5}(-[0-9]{1,5})?$".to_string());
+            schema.into()
+        }
+    }
+
     ///A Media Access Control address, in EUI-48 format
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct MacAddr(::std::string::String);
     impl ::std::ops::Deref for MacAddr {
@@ -2555,6 +2554,13 @@ pub mod types {
     impl ::std::str::FromStr for MacAddr {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for MacAddr {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             if value.chars().count() > 17usize {
                 return Err("longer than 17 characters".into());
             }
@@ -2563,7 +2569,8 @@ pub mod types {
             }
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$").unwrap()
+                    ::regress::Regex::with_flags("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$", "u")
+                        .unwrap()
                 });
             if PATTERN.find(value).is_none() {
                 return Err(
@@ -2574,19 +2581,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for MacAddr {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for MacAddr {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -2595,11 +2595,26 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for MacAddr {
+        fn schema_name() -> ::std::string::String {
+            "MacAddr".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().min_length = ::std::option::Option::Some(17u32);
+            schema.string().max_length = ::std::option::Option::Some(17u32);
+            schema.string().pattern =
+                ::std::option::Option::Some("^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$".to_string());
+            schema.into()
         }
     }
 
@@ -2639,17 +2654,7 @@ pub mod types {
     ///Names must begin with a lower case ASCII letter, be composed exclusively
     /// of lowercase ASCII, uppercase ASCII, numbers, and '-', and may not end
     /// with a '-'. Names cannot be a UUID though they may contain a UUID.
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct Name(::std::string::String);
     impl ::std::ops::Deref for Name {
@@ -2668,12 +2673,19 @@ pub mod types {
     impl ::std::str::FromStr for Name {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for Name {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             if value.chars().count() > 63usize {
                 return Err("longer than 63 characters".into());
             }
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(
                 || {
-                    :: regress :: Regex :: new ("^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)^[a-z][a-z0-9-]*[a-zA-Z0-9]$") . unwrap ()
+                    :: regress :: Regex :: with_flags ("^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)^[a-z][a-z0-9-]*[a-zA-Z0-9]$" , "u") . unwrap ()
                 },
             );
             if PATTERN.find(value).is_none() {
@@ -2683,19 +2695,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for Name {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for Name {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -2704,11 +2709,24 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for Name {
+        fn schema_name() -> ::std::string::String {
+            "Name".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().max_length = ::std::option::Option::Some(63u32);
+            schema . string () . pattern = :: std :: option :: Option :: Some ("^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)^[a-z][a-z0-9-]*[a-zA-Z0-9]$" . to_string ()) ;
+            schema.into()
         }
     }
 
@@ -2928,8 +2946,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`NetworkInterface`](omicron_common::api::external::NetworkInterface)
+    ///Create-time parameters for a [`NetworkInterface`](omicron_common::api::external::NetworkInterface)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -2970,8 +2987,7 @@ pub mod types {
         }
     }
 
-    ///Parameters for updating a
-    /// [`NetworkInterface`](omicron_common::api::external::NetworkInterface).
+    ///Parameters for updating a [`NetworkInterface`](omicron_common::api::external::NetworkInterface).
     ///
     ///Note that modifying IP addresses for an interface is not yet supported,
     /// a new interface must be created instead.
@@ -3084,8 +3100,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for an
-    /// [`Organization`](crate::external_api::views::Organization)
+    ///Create-time parameters for an [`Organization`](crate::external_api::views::Organization)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -3220,8 +3235,7 @@ pub mod types {
         }
     }
 
-    ///Updateable properties of an
-    /// [`Organization`](crate::external_api::views::Organization)
+    ///Updateable properties of an [`Organization`](crate::external_api::views::Organization)
     #[derive(
         :: serde :: Deserialize,
         :: serde :: Serialize,
@@ -3244,17 +3258,7 @@ pub mod types {
     }
 
     ///Passwords may be subject to additional constraints.
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct Password(::std::string::String);
     impl ::std::ops::Deref for Password {
@@ -3273,17 +3277,17 @@ pub mod types {
     impl ::std::str::FromStr for Password {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 512usize {
-                return Err("longer than 512 characters".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
 
     impl ::std::convert::TryFrom<&str> for Password {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 512usize {
+                return Err("longer than 512 characters".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
 
@@ -3292,7 +3296,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -3301,11 +3305,23 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for Password {
+        fn schema_name() -> ::std::string::String {
+            "Password".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().max_length = ::std::option::Option::Some(512u32);
+            schema.into()
         }
     }
 
@@ -3434,8 +3450,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`Project`](crate::external_api::views::Project)
+    ///Create-time parameters for a [`Project`](crate::external_api::views::Project)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -3570,8 +3585,7 @@ pub mod types {
         }
     }
 
-    ///Updateable properties of a
-    /// [`Project`](crate::external_api::views::Project)
+    ///Updateable properties of a [`Project`](crate::external_api::views::Project)
     #[derive(
         :: serde :: Deserialize,
         :: serde :: Serialize,
@@ -3646,17 +3660,7 @@ pub mod types {
     }
 
     ///Role names consist of two string components separated by dot (".").
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct RoleName(::std::string::String);
     impl ::std::ops::Deref for RoleName {
@@ -3675,22 +3679,24 @@ pub mod types {
     impl ::std::str::FromStr for RoleName {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 63usize {
-                return Err("longer than 63 characters".into());
-            }
-            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
-                ::std::sync::LazyLock::new(|| ::regress::Regex::new("[a-z-]+\\.[a-z-]+").unwrap());
-            if PATTERN.find(value).is_none() {
-                return Err("doesn't match pattern \"[a-z-]+\\.[a-z-]+\"".into());
-            }
-            Ok(Self(value.to_string()))
+            ::std::convert::TryFrom::try_from(value)
         }
     }
 
     impl ::std::convert::TryFrom<&str> for RoleName {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            if value.chars().count() > 63usize {
+                return Err("longer than 63 characters".into());
+            }
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::with_flags("[a-z-]+\\.[a-z-]+", "u").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"[a-z-]+\\.[a-z-]+\"".into());
+            }
+            Ok(Self(value.to_string()))
         }
     }
 
@@ -3699,7 +3705,7 @@ pub mod types {
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -3708,11 +3714,24 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for RoleName {
+        fn schema_name() -> ::std::string::String {
+            "RoleName".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().max_length = ::std::option::Option::Some(63u32);
+            schema.string().pattern = ::std::option::Option::Some("[a-z-]+\\.[a-z-]+".to_string());
+            schema.into()
         }
     }
 
@@ -4109,17 +4128,7 @@ pub mod types {
     }
 
     ///`SemverVersion`
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct SemverVersion(::std::string::String);
     impl ::std::ops::Deref for SemverVersion {
@@ -4138,9 +4147,16 @@ pub mod types {
     impl ::std::str::FromStr for SemverVersion {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for SemverVersion {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new("^\\d+\\.\\d+\\.\\d+([\\-\\+].+)?$").unwrap()
+                    ::regress::Regex::with_flags("^\\d+\\.\\d+\\.\\d+([\\-\\+].+)?$", "u").unwrap()
                 });
             if PATTERN.find(value).is_none() {
                 return Err("doesn't match pattern \"^\\d+\\.\\d+\\.\\d+([\\-\\+].+)?$\"".into());
@@ -4149,19 +4165,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for SemverVersion {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for SemverVersion {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -4170,11 +4179,24 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for SemverVersion {
+        fn schema_name() -> ::std::string::String {
+            "SemverVersion".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().pattern =
+                ::std::option::Option::Some("^\\d+\\.\\d+\\.\\d+([\\-\\+].+)?$".to_string());
+            schema.into()
         }
     }
 
@@ -4537,8 +4559,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`Snapshot`](crate::external_api::views::Snapshot)
+    ///Create-time parameters for a [`Snapshot`](crate::external_api::views::Snapshot)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -4679,8 +4700,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for an
-    /// [`SshKey`](crate::external_api::views::SshKey)
+    ///Create-time parameters for an [`SshKey`](crate::external_api::views::SshKey)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -4847,17 +4867,7 @@ pub mod types {
     ///Names are constructed by concatenating the target and metric names with
     /// ':'. Target and metric names must be lowercase alphanumeric characters
     /// with '_' separating words.
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct TimeseriesName(::std::string::String);
     impl ::std::ops::Deref for TimeseriesName {
@@ -4876,10 +4886,18 @@ pub mod types {
     impl ::std::str::FromStr for TimeseriesName {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for TimeseriesName {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
-                    ::regress::Regex::new(
+                    ::regress::Regex::with_flags(
                         "(([a-z]+[a-z0-9]*)(_([a-z0-9]+))*):(([a-z]+[a-z0-9]*)(_([a-z0-9]+))*)",
+                        "u",
                     )
                     .unwrap()
                 });
@@ -4893,19 +4911,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for TimeseriesName {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for TimeseriesName {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -4914,11 +4925,25 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for TimeseriesName {
+        fn schema_name() -> ::std::string::String {
+            "TimeseriesName".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().pattern = ::std::option::Option::Some(
+                "(([a-z]+[a-z0-9]*)(_([a-z0-9]+))*):(([a-z]+[a-z0-9]*)(_([a-z0-9]+))*)".to_string(),
+            );
+            schema.into()
         }
     }
 
@@ -5277,17 +5302,7 @@ pub mod types {
     ///Names must begin with a lower case ASCII letter, be composed exclusively
     /// of lowercase ASCII, uppercase ASCII, numbers, and '-', and may not end
     /// with a '-'. Names cannot be a UUID though they may contain a UUID.
-    #[derive(
-        :: serde :: Serialize,
-        Clone,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-        schemars :: JsonSchema,
-    )]
+    #[derive(:: serde :: Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct UserId(::std::string::String);
     impl ::std::ops::Deref for UserId {
@@ -5306,12 +5321,19 @@ pub mod types {
     impl ::std::str::FromStr for UserId {
         type Err = self::error::ConversionError;
         fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for UserId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             if value.chars().count() > 63usize {
                 return Err("longer than 63 characters".into());
             }
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(
                 || {
-                    :: regress :: Regex :: new ("^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)^[a-z][a-z0-9-]*[a-zA-Z0-9]$") . unwrap ()
+                    :: regress :: Regex :: with_flags ("^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)^[a-z][a-z0-9-]*[a-zA-Z0-9]$" , "u") . unwrap ()
                 },
             );
             if PATTERN.find(value).is_none() {
@@ -5321,19 +5343,12 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for UserId {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     impl ::std::convert::TryFrom<::std::string::String> for UserId {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
+            ::std::convert::TryFrom::try_from(value.as_str())
         }
     }
 
@@ -5342,11 +5357,24 @@ pub mod types {
         where
             D: ::serde::Deserializer<'de>,
         {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
+            ::std::convert::TryFrom::try_from(::std::string::String::deserialize(deserializer)?)
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+
+    impl ::schemars::JsonSchema for UserId {
+        fn schema_name() -> ::std::string::String {
+            "UserId".to_string()
+        }
+
+        fn json_schema(g: &mut ::schemars::r#gen::SchemaGenerator) -> ::schemars::schema::Schema {
+            let mut schema =
+                <::std::string::String as ::schemars::JsonSchema>::json_schema(g).into_object();
+            schema.string().max_length = ::std::option::Option::Some(63u32);
+            schema . string () . pattern = :: std :: option :: Option :: Some ("^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$)^[a-z][a-z0-9-]*[a-zA-Z0-9]$" . to_string ()) ;
+            schema.into()
         }
     }
 
@@ -5359,6 +5387,7 @@ pub mod types {
         ///Sets the user's password to the provided value
         #[serde(rename = "password")]
         Password(Password),
+        ///Invalidates any current password (disabling password authentication)
         #[serde(rename = "invalid_password")]
         InvalidPassword,
     }
@@ -5947,8 +5976,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`VpcRouter`](crate::external_api::views::VpcRouter)
+    ///Create-time parameters for a [`VpcRouter`](crate::external_api::views::VpcRouter)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -6038,8 +6066,7 @@ pub mod types {
         }
     }
 
-    ///Updateable properties of a
-    /// [`VpcRouter`](crate::external_api::views::VpcRouter)
+    ///Updateable properties of a [`VpcRouter`](crate::external_api::views::VpcRouter)
     #[derive(
         :: serde :: Deserialize,
         :: serde :: Serialize,
@@ -6092,8 +6119,7 @@ pub mod types {
         }
     }
 
-    ///Create-time parameters for a
-    /// [`VpcSubnet`](crate::external_api::views::VpcSubnet)
+    ///Create-time parameters for a [`VpcSubnet`](crate::external_api::views::VpcSubnet)
     #[derive(
         :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
     )]
@@ -6139,8 +6165,7 @@ pub mod types {
         }
     }
 
-    ///Updateable properties of a
-    /// [`VpcSubnet`](crate::external_api::views::VpcSubnet)
+    ///Updateable properties of a [`VpcSubnet`](crate::external_api::views::VpcSubnet)
     #[derive(
         :: serde :: Deserialize,
         :: serde :: Serialize,
@@ -17272,7 +17297,10 @@ impl Client {
     /// `baseurl` is the base URL provided to the internal
     /// `reqwest::Client`, and should include a scheme and hostname,
     /// as well as port and a path stem if applicable.
-    pub fn new(baseurl: &str) -> Self {
+    ///
+    /// Returns an error if the `reqwest::Client` cannot be built,
+    /// for example when the TLS backend fails to initialize.
+    pub fn new(baseurl: &str) -> Result<Self, reqwest::Error> {
         #[cfg(not(target_arch = "wasm32"))]
         let client = {
             let dur = ::std::time::Duration::from_secs(15u64);
@@ -17282,7 +17310,7 @@ impl Client {
         };
         #[cfg(target_arch = "wasm32")]
         let client = reqwest::ClientBuilder::new();
-        Self::new_with_client(baseurl, client.build().unwrap())
+        Ok(Self::new_with_client(baseurl, client.build()?))
     }
 
     /// Construct a new client with an existing `reqwest::Client`,
@@ -20985,8 +21013,8 @@ pub mod builder {
     use super::types;
     #[allow(unused_imports)]
     use super::{
-        encode_path, ByteStream, ClientHooks, ClientInfo, Error, OperationInfo, RequestBuilderExt,
-        ResponseValue,
+        encode_path, ByteStream, ClientHooks, ClientInfo, Error, OperationInfo, QueryParam,
+        RequestBuilderExt, ResponseValue,
     };
     ///Builder for [`Client::disk_view_by_id`]
     ///
@@ -22080,12 +22108,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -22654,12 +22679,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -23342,12 +23364,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -23929,12 +23948,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -24494,16 +24510,10 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "start_time",
-                    &start_time,
-                ))
+                .query(&QueryParam::new("end_time", &end_time))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("start_time", &start_time))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -24688,12 +24698,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -25206,12 +25213,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -25741,12 +25745,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -26454,12 +26455,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -27304,15 +27302,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "from_start",
-                    &from_start,
-                ))
-                .query(&progenitor_client::QueryParam::new("max_bytes", &max_bytes))
-                .query(&progenitor_client::QueryParam::new(
-                    "most_recent",
-                    &most_recent,
-                ))
+                .query(&QueryParam::new("from_start", &from_start))
+                .query(&QueryParam::new("max_bytes", &max_bytes))
+                .query(&QueryParam::new("most_recent", &most_recent))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -28092,12 +28084,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -28611,12 +28600,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -29527,12 +29513,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -30270,12 +30253,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -31070,12 +31050,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -31814,12 +31791,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -32090,11 +32064,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -32364,12 +32335,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -32517,12 +32485,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -33111,12 +33076,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -33494,12 +33456,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -33647,12 +33606,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -33871,12 +33827,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -34113,12 +34066,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -34266,12 +34216,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -34643,12 +34590,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -35122,11 +35066,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -35489,11 +35430,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -35825,17 +35763,11 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("end_time", &end_time))
-                .query(&progenitor_client::QueryParam::new("id", &id))
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "start_time",
-                    &start_time,
-                ))
+                .query(&QueryParam::new("end_time", &end_time))
+                .query(&QueryParam::new("id", &id))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("start_time", &start_time))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -36073,12 +36005,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -36297,12 +36226,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -36692,12 +36618,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -37541,12 +37464,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -37784,12 +37704,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -37994,11 +37911,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -38145,12 +38059,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -38328,17 +38239,11 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("project", &project))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -38499,11 +38404,8 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -38608,11 +38510,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -38717,11 +38616,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -38853,17 +38749,11 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("project", &project))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39024,11 +38914,8 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39133,11 +39020,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39242,11 +39126,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39396,17 +39277,11 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("project", &project))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39586,11 +39461,8 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39722,11 +39594,8 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39858,11 +39727,8 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -39967,11 +39833,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -40123,20 +39986,11 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "from_start",
-                    &from_start,
-                ))
-                .query(&progenitor_client::QueryParam::new("max_bytes", &max_bytes))
-                .query(&progenitor_client::QueryParam::new(
-                    "most_recent",
-                    &most_recent,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("from_start", &from_start))
+                .query(&QueryParam::new("max_bytes", &max_bytes))
+                .query(&QueryParam::new("most_recent", &most_recent))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -40238,11 +40092,8 @@ pub mod builder {
             let mut request = client
                 .client
                 .get(url)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .header(::reqwest::header::CONNECTION, "Upgrade")
                 .header(::reqwest::header::UPGRADE, "websocket")
@@ -40357,11 +40208,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -40466,11 +40314,8 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new("project", &project))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("project", &project))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -40572,12 +40417,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41256,16 +41098,10 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("organization", &organization))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41410,10 +41246,7 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
+                .query(&QueryParam::new("organization", &organization))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41503,10 +41336,7 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
+                .query(&QueryParam::new("organization", &organization))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41623,10 +41453,7 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
+                .query(&QueryParam::new("organization", &organization))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41716,10 +41543,7 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
+                .query(&QueryParam::new("organization", &organization))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41811,10 +41635,7 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
+                .query(&QueryParam::new("organization", &organization))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -41935,10 +41756,7 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
-                .query(&progenitor_client::QueryParam::new(
-                    "organization",
-                    &organization,
-                ))
+                .query(&QueryParam::new("organization", &organization))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -42041,12 +41859,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -42196,12 +42011,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -42610,12 +42422,9 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
-                .query(&progenitor_client::QueryParam::new("limit", &limit))
-                .query(&progenitor_client::QueryParam::new(
-                    "page_token",
-                    &page_token,
-                ))
-                .query(&progenitor_client::QueryParam::new("sort_by", &sort_by))
+                .query(&QueryParam::new("limit", &limit))
+                .query(&QueryParam::new("page_token", &page_token))
+                .query(&QueryParam::new("sort_by", &sort_by))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -42882,9 +42691,4 @@ pub mod builder {
             }
         }
     }
-}
-
-/// Items consumers will typically use such as the Client.
-pub mod prelude {
-    pub use self::super::Client;
 }

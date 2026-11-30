@@ -1,41 +1,15 @@
 #[allow(unused_imports)]
-use progenitor_client::{encode_path, ClientHooks, OperationInfo, RequestBuilderExt};
+use progenitor_client::{encode_path, ClientHooks, OperationInfo, QueryParam, RequestBuilderExt};
 #[allow(unused_imports)]
 pub use progenitor_client::{ByteStream, ClientInfo, Error, ResponseValue};
-/// Types used as operation parameters and responses.
-#[allow(clippy::all)]
-pub mod types {
-    /// Error types.
-    pub mod error {
-        /// Error from a `TryFrom` or `FromStr` implementation.
-        pub struct ConversionError(::std::borrow::Cow<'static, str>);
-        impl ::std::error::Error for ConversionError {}
-        impl ::std::fmt::Display for ConversionError {
-            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> Result<(), ::std::fmt::Error> {
-                ::std::fmt::Display::fmt(&self.0, f)
-            }
-        }
-
-        impl ::std::fmt::Debug for ConversionError {
-            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> Result<(), ::std::fmt::Error> {
-                ::std::fmt::Debug::fmt(&self.0, f)
-            }
-        }
-
-        impl From<&'static str> for ConversionError {
-            fn from(value: &'static str) -> Self {
-                Self(value.into())
-            }
-        }
-
-        impl From<String> for ConversionError {
-            fn from(value: String) -> Self {
-                Self(value.into())
-            }
-        }
-    }
+/// Items consumers will typically use such as the Client.
+pub mod prelude {
+    pub use self::super::Client;
 }
 
+/// Types used as operation parameters and responses.
+#[allow(clippy::all)]
+pub mod types {}
 #[derive(Clone, Debug)]
 ///Client for httpmock-query-array
 ///
@@ -51,7 +25,10 @@ impl Client {
     /// `baseurl` is the base URL provided to the internal
     /// `reqwest::Client`, and should include a scheme and hostname,
     /// as well as port and a path stem if applicable.
-    pub fn new(baseurl: &str) -> Self {
+    ///
+    /// Returns an error if the `reqwest::Client` cannot be built,
+    /// for example when the TLS backend fails to initialize.
+    pub fn new(baseurl: &str) -> Result<Self, reqwest::Error> {
         #[cfg(not(target_arch = "wasm32"))]
         let client = {
             let dur = ::std::time::Duration::from_secs(15u64);
@@ -61,7 +38,7 @@ impl Client {
         };
         #[cfg(target_arch = "wasm32")]
         let client = reqwest::ClientBuilder::new();
-        Self::new_with_client(baseurl, client.build().unwrap())
+        Ok(Self::new_with_client(baseurl, client.build()?))
     }
 
     /// Construct a new client with an existing `reqwest::Client`,
@@ -102,6 +79,7 @@ impl Client {
     ///
     ///```ignore
     /// let response = client.list_widgets()
+    ///    .label(label)
     ///    .tags(tags)
     ///    .send()
     ///    .await;
@@ -117,8 +95,8 @@ pub mod builder {
     use super::types;
     #[allow(unused_imports)]
     use super::{
-        encode_path, ByteStream, ClientHooks, ClientInfo, Error, OperationInfo, RequestBuilderExt,
-        ResponseValue,
+        encode_path, ByteStream, ClientHooks, ClientInfo, Error, OperationInfo, QueryParam,
+        RequestBuilderExt, ResponseValue,
     };
     ///Builder for [`Client::list_widgets`]
     ///
@@ -126,6 +104,7 @@ pub mod builder {
     #[derive(Debug, Clone)]
     pub struct ListWidgets<'a> {
         client: &'a super::Client,
+        label: Result<Option<::std::string::String>, String>,
         tags: Result<::std::vec::Vec<::std::string::String>, String>,
     }
 
@@ -133,8 +112,19 @@ pub mod builder {
         pub fn new(client: &'a super::Client) -> Self {
             Self {
                 client: client,
+                label: Ok(None),
                 tags: Err("tags was not initialized".to_string()),
             }
+        }
+
+        pub fn label<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.label = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: string :: String` for label failed".to_string()
+            });
+            self
         }
 
         pub fn tags<V>(mut self, value: V) -> Self
@@ -151,7 +141,12 @@ pub mod builder {
 
         ///Sends a `GET` request to `/widgets`
         pub async fn send(self) -> Result<ResponseValue<()>, Error<()>> {
-            let Self { client, tags } = self;
+            let Self {
+                client,
+                label,
+                tags,
+            } = self;
+            let label = label.map_err(Error::InvalidRequest)?;
             let tags = tags.map_err(Error::InvalidRequest)?;
             let url = format!("{}/widgets", client.baseurl,);
             let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
@@ -163,7 +158,8 @@ pub mod builder {
             let mut request = client
                 .client
                 .get(url)
-                .query(&progenitor_client::QueryParam::new("tags", &tags))
+                .query(&QueryParam::new("label", &label))
+                .query(&QueryParam::new("tags", &tags))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -179,9 +175,4 @@ pub mod builder {
             }
         }
     }
-}
-
-/// Items consumers will typically use such as the Client.
-pub mod prelude {
-    pub use self::super::Client;
 }
