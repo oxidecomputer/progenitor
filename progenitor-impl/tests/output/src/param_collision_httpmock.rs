@@ -24,23 +24,33 @@ pub mod operations {
         }
 
         pub fn client(self, value: bool) -> Self {
-            Self(self.0.query_param("client", value.to_string()))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "client", &value,
+            ))
         }
 
         pub fn request(self, value: bool) -> Self {
-            Self(self.0.query_param("request", value.to_string()))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "request", &value,
+            ))
         }
 
         pub fn response(self, value: bool) -> Self {
-            Self(self.0.query_param("response", value.to_string()))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "response", &value,
+            ))
         }
 
         pub fn result(self, value: bool) -> Self {
-            Self(self.0.query_param("result", value.to_string()))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "result", &value,
+            ))
         }
 
         pub fn url(self, value: bool) -> Self {
-            Self(self.0.query_param("url", value.to_string()))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "url", &value,
+            ))
         }
     }
 

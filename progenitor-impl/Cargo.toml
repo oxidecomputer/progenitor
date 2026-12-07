@@ -30,8 +30,9 @@ dropshot = { workspace = true }
 expectorate = { workspace = true }
 futures = { workspace = true }
 http = { workspace = true }
+httpmock = { workspace = true }
 hyper = { workspace = true }
-progenitor-client = { workspace = true }
+progenitor-client = { workspace = true, features = ["httpmock"] }
 reqwest = { workspace = true }
 rustfmt-wrapper = { workspace = true }
 semver = { workspace = true }

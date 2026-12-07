@@ -3,6 +3,8 @@ pub mod buildomat_builder_tagged;
 pub mod buildomat_cli;
 //pub mod buildomat_httpmock;
 pub mod buildomat_positional;
+pub mod httpmock_query_array_builder;
+pub mod httpmock_query_array_httpmock;
 pub mod keeper_builder;
 pub mod keeper_builder_tagged;
 pub mod keeper_cli;

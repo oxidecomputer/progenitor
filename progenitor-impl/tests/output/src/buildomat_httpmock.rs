@@ -208,7 +208,9 @@ pub mod operations {
             T: Into<Option<u32>>,
         {
             if let Some(value) = value.into() {
-                Self(self.0.query_param("minseq", value.to_string()))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "minseq", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("minseq"))
             }
@@ -756,7 +758,9 @@ pub mod operations {
             T: Into<Option<&'a types::GetThingOrThingsId>>,
         {
             if let Some(value) = value.into() {
-                Self(self.0.query_param("id", value.to_string()))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "id", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("id"))
             }
@@ -767,7 +771,9 @@ pub mod operations {
             T: Into<Option<&'a types::GetThingOrThingsName>>,
         {
             if let Some(value) = value.into() {
-                Self(self.0.query_param("name", value.to_string()))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "name", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("name"))
             }
