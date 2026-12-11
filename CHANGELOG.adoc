@@ -15,6 +15,26 @@
 
 https://github.com/oxidecomputer/progenitor/compare/v0.17.1\...HEAD[Full list of commits]
 
+**This release has breaking changes to the generated code and to the
+`typespace::Settings` reachable through `GenerationSettings`.**
+
+* Update to typify 0.11.0 and typespace 0.2.0, with many changes to code
+  generation; see their changelogs for details
+** `typespace::Settings` loses `typify_compat` and `Deserialize`;
+   `TypespaceTrait::JsonSchema08` is the schemars 0.8 trait and `JsonSchema` is
+   schemars 1.x
+** Generated types derive `Eq`, `PartialEq`, `Ord`, `PartialOrd`, `Hash`, and
+   `Copy` wherever the type supports them, string newtypes implement `Display`,
+   and more types implement `Default`; a consumer that hand-wrote one of these
+   impls for a generated type, or denies `clippy::clone_on_copy`, has to adjust
+** An optional property whose schema does not admit `null` deserializes through
+   `json_serde::deserialize_some`, so an explicit `null` is an error rather than
+   `None`; generated code may depend on `json-serde`
+** A `Default`-state `String` property is omitted from serialization when empty
+* The generated CLI gives a body property of type `serde_json::Value` its own
+  argument taking JSON text, and `--json-body` is then optional
+* Raise the MSRV to 1.89
+
 == 0.17.1 (released 2026-12-05)
 
 https://github.com/oxidecomputer/progenitor/compare/v0.17.0\...v0.17.1[Full list of commits]
