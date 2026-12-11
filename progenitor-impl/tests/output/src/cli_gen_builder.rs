@@ -12,17 +12,28 @@ pub mod prelude {
 pub mod types {
     ///`UnoBody`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        PartialEq,
+        schemars :: JsonSchema,
     )]
     pub struct UnoBody {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub gateway: ::std::option::Option<::std::string::String>,
         pub required: ::serde_json::Value,
     }
 
     impl UnoBody {
         pub fn builder() -> builder::UnoBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -40,7 +51,7 @@ pub mod types {
         impl ::std::default::Default for UnoBody {
             fn default() -> Self {
                 Self {
-                    gateway: Ok(Default::default()),
+                    gateway: Ok(::std::default::Default::default()),
                     required: Err("no value supplied for required".to_string()),
                 }
             }

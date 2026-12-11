@@ -12,20 +12,50 @@ pub mod prelude {
 #[allow(clippy::all)]
 pub mod types {
     ///`EnrolBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct EnrolBody {
         pub host: ::std::string::String,
         pub key: ::std::string::String,
     }
 
     ///`GlobalJobsResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GlobalJobsResult {
         pub summary: ::std::vec::Vec<ReportSummary>,
     }
 
     ///`OutputRecord`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OutputRecord {
         pub msg: ::std::string::String,
         pub stream: ::std::string::String,
@@ -33,14 +63,34 @@ pub mod types {
     }
 
     ///`PingResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct PingResult {
         pub host: ::std::string::String,
         pub ok: bool,
     }
 
     ///`ReportFinishBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportFinishBody {
         pub duration_millis: i32,
         pub end_time: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -49,7 +99,17 @@ pub mod types {
     }
 
     ///`ReportId`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportId {
         pub host: ::std::string::String,
         pub job: ::std::string::String,
@@ -59,20 +119,51 @@ pub mod types {
     }
 
     ///`ReportOutputBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportOutputBody {
         pub id: ReportId,
         pub record: OutputRecord,
     }
 
     ///`ReportResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportResult {
         pub existed_already: bool,
     }
 
     ///`ReportStartBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportStartBody {
         pub id: ReportId,
         pub script: ::std::string::String,
@@ -80,7 +171,17 @@ pub mod types {
     }
 
     ///`ReportSummary`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportSummary {
         pub age_seconds: i32,
         pub duration_seconds: i32,

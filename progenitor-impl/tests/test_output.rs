@@ -64,7 +64,7 @@ fn verify_apis(openapi_file: &str) {
         GenerationSettings::default()
             .with_interface(InterfaceStyle::Builder)
             .with_tag(TagStyle::Merged)
-            .map_typespace_settings(|s| s.with_required_trait(TypespaceTrait::JsonSchema))
+            .map_typespace_settings(|s| s.with_required_trait(TypespaceTrait::JsonSchema08))
             .with_patch("Name", TypePatch::default().with_derive("Hash"))
             .with_conversion(
                 schemars::schema::SchemaObject {

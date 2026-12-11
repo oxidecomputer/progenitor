@@ -26,6 +26,7 @@ typify = { workspace = true }
 unicode-ident = { workspace = true }
 
 [dev-dependencies]
+json-serde = { workspace = true }
 dropshot = { workspace = true }
 expectorate = { workspace = true }
 futures = { workspace = true }

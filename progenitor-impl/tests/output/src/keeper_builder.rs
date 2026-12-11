@@ -12,7 +12,16 @@ pub mod prelude {
 pub mod types {
     ///`EnrolBody`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct EnrolBody {
         pub host: ::std::string::String,
@@ -21,7 +30,7 @@ pub mod types {
 
     impl EnrolBody {
         pub fn builder() -> builder::EnrolBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -35,13 +44,22 @@ pub mod types {
 
     impl GlobalJobsResult {
         pub fn builder() -> builder::GlobalJobsResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`OutputRecord`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct OutputRecord {
         pub msg: ::std::string::String,
@@ -51,13 +69,22 @@ pub mod types {
 
     impl OutputRecord {
         pub fn builder() -> builder::OutputRecord {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`PingResult`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct PingResult {
         pub host: ::std::string::String,
@@ -66,7 +93,7 @@ pub mod types {
 
     impl PingResult {
         pub fn builder() -> builder::PingResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -83,13 +110,22 @@ pub mod types {
 
     impl ReportFinishBody {
         pub fn builder() -> builder::ReportFinishBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportId`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct ReportId {
         pub host: ::std::string::String,
@@ -101,13 +137,22 @@ pub mod types {
 
     impl ReportId {
         pub fn builder() -> builder::ReportId {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportOutputBody`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct ReportOutputBody {
         pub id: ReportId,
@@ -116,13 +161,23 @@ pub mod types {
 
     impl ReportOutputBody {
         pub fn builder() -> builder::ReportOutputBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportResult`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct ReportResult {
         pub existed_already: bool,
@@ -130,13 +185,22 @@ pub mod types {
 
     impl ReportResult {
         pub fn builder() -> builder::ReportResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportStartBody`
     #[derive(
-        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, schemars :: JsonSchema,
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+        schemars :: JsonSchema,
     )]
     pub struct ReportStartBody {
         pub id: ReportId,
@@ -146,7 +210,7 @@ pub mod types {
 
     impl ReportStartBody {
         pub fn builder() -> builder::ReportStartBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -165,7 +229,7 @@ pub mod types {
 
     impl ReportSummary {
         pub fn builder() -> builder::ReportSummary {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 

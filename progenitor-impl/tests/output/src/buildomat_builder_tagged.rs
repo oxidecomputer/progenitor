@@ -13,7 +13,17 @@ pub mod prelude {
 #[allow(clippy::all)]
 pub mod types {
     ///`GetThingOrThingsId`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(untagged)]
     pub enum GetThingOrThingsId {
         String(::std::string::String),
@@ -27,20 +37,37 @@ pub mod types {
     }
 
     ///`GetThingOrThingsName`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GetThingOrThingsName {
         #[serde(
             rename = "stranger-things",
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub stranger_things: ::std::option::Option<::std::string::String>,
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub things: ::std::option::Option<::std::string::String>,
     }
 
     impl GetThingOrThingsName {
         pub fn builder() -> builder::GetThingOrThingsName {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -51,6 +78,7 @@ pub mod types {
         Clone,
         Copy,
         Debug,
+        Default,
         Eq,
         Hash,
         Ord,
@@ -61,7 +89,24 @@ pub mod types {
         #[serde(rename = "de")]
         De,
         #[serde(rename = "en")]
+        #[default]
         En,
+    }
+
+    impl ::std::convert::TryFrom<&str> for HeaderArgAcceptLanguage {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for HeaderArgAcceptLanguage {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
     }
 
     impl ::std::fmt::Display for HeaderArgAcceptLanguage {
@@ -84,30 +129,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for HeaderArgAcceptLanguage {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for HeaderArgAcceptLanguage {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::default::Default for HeaderArgAcceptLanguage {
-        fn default() -> Self {
-            HeaderArgAcceptLanguage::En
-        }
-    }
-
     ///`ObjWithOptionArray`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ObjWithOptionArray {
         #[serde(rename = "stranger-things")]
         pub stranger_things: ::std::vec::Vec<::std::option::Option<Task>>,
@@ -116,12 +149,22 @@ pub mod types {
 
     impl ObjWithOptionArray {
         pub fn builder() -> builder::ObjWithOptionArray {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`Task`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Task {
         pub id: ::std::string::String,
         pub name: ::std::string::String,
@@ -132,12 +175,22 @@ pub mod types {
 
     impl Task {
         pub fn builder() -> builder::Task {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`TaskEvent`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct TaskEvent {
         pub payload: ::std::string::String,
         pub seq: u32,
@@ -147,12 +200,22 @@ pub mod types {
 
     impl TaskEvent {
         pub fn builder() -> builder::TaskEvent {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`TaskOutput`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct TaskOutput {
         pub id: ::std::string::String,
         pub path: ::std::string::String,
@@ -161,12 +224,22 @@ pub mod types {
 
     impl TaskOutput {
         pub fn builder() -> builder::TaskOutput {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`TaskSubmit`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct TaskSubmit {
         pub default: bool,
         pub name: ::std::string::String,
@@ -177,48 +250,88 @@ pub mod types {
 
     impl TaskSubmit {
         pub fn builder() -> builder::TaskSubmit {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`TaskSubmitResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct TaskSubmitResult {
         pub id: ::std::string::String,
     }
 
     impl TaskSubmitResult {
         pub fn builder() -> builder::TaskSubmitResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`UploadedChunk`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UploadedChunk {
         pub id: ::std::string::String,
     }
 
     impl UploadedChunk {
         pub fn builder() -> builder::UploadedChunk {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`UserCreate`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UserCreate {
         pub name: ::std::string::String,
     }
 
     impl UserCreate {
         pub fn builder() -> builder::UserCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`UserCreateResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UserCreateResult {
         pub id: ::std::string::String,
         pub name: ::std::string::String,
@@ -227,12 +340,22 @@ pub mod types {
 
     impl UserCreateResult {
         pub fn builder() -> builder::UserCreateResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WhoamiResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WhoamiResult {
         pub id: ::std::string::String,
         pub name: ::std::string::String,
@@ -240,18 +363,36 @@ pub mod types {
 
     impl WhoamiResult {
         pub fn builder() -> builder::WhoamiResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`Worker`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Worker {
         pub deleted: bool,
         pub id: ::std::string::String,
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub instance_id: ::std::option::Option<::std::string::String>,
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub lastping: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
         pub recycle: bool,
         pub tasks: ::std::vec::Vec<WorkerTask>,
@@ -259,12 +400,22 @@ pub mod types {
 
     impl Worker {
         pub fn builder() -> builder::Worker {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerAddOutput`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerAddOutput {
         pub chunks: ::std::vec::Vec<::std::string::String>,
         pub path: ::std::string::String,
@@ -273,12 +424,22 @@ pub mod types {
 
     impl WorkerAddOutput {
         pub fn builder() -> builder::WorkerAddOutput {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerAppendTask`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerAppendTask {
         pub payload: ::std::string::String,
         pub stream: ::std::string::String,
@@ -287,12 +448,22 @@ pub mod types {
 
     impl WorkerAppendTask {
         pub fn builder() -> builder::WorkerAppendTask {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerBootstrap`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerBootstrap {
         pub bootstrap: ::std::string::String,
         pub token: ::std::string::String,
@@ -300,50 +471,95 @@ pub mod types {
 
     impl WorkerBootstrap {
         pub fn builder() -> builder::WorkerBootstrap {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerBootstrapResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerBootstrapResult {
         pub id: ::std::string::String,
     }
 
     impl WorkerBootstrapResult {
         pub fn builder() -> builder::WorkerBootstrapResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerCompleteTask`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerCompleteTask {
         pub failed: bool,
     }
 
     impl WorkerCompleteTask {
         pub fn builder() -> builder::WorkerCompleteTask {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerPingResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerPingResult {
         pub poweroff: bool,
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub task: ::std::option::Option<WorkerPingTask>,
     }
 
     impl WorkerPingResult {
         pub fn builder() -> builder::WorkerPingResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerPingTask`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerPingTask {
         pub id: ::std::string::String,
         pub output_rules: ::std::vec::Vec<::std::string::String>,
@@ -352,12 +568,22 @@ pub mod types {
 
     impl WorkerPingTask {
         pub fn builder() -> builder::WorkerPingTask {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkerTask`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkerTask {
         pub id: ::std::string::String,
         pub name: ::std::string::String,
@@ -366,19 +592,29 @@ pub mod types {
 
     impl WorkerTask {
         pub fn builder() -> builder::WorkerTask {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`WorkersResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct WorkersResult {
         pub workers: ::std::vec::Vec<Worker>,
     }
 
     impl WorkersResult {
         pub fn builder() -> builder::WorkersResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -399,8 +635,8 @@ pub mod types {
         impl ::std::default::Default for GetThingOrThingsName {
             fn default() -> Self {
                 Self {
-                    stranger_things: Ok(Default::default()),
-                    things: Ok(Default::default()),
+                    stranger_things: Ok(::std::default::Default::default()),
+                    things: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -795,7 +1031,7 @@ pub mod types {
                 Self {
                     default: Err("no value supplied for default".to_string()),
                     name: Err("no value supplied for name".to_string()),
-                    output_rules: Ok(Default::default()),
+                    output_rules: Ok(::std::default::Default::default()),
                     script: Err("no value supplied for script".to_string()),
                 }
             }
@@ -1147,8 +1383,8 @@ pub mod types {
                 Self {
                     deleted: Err("no value supplied for deleted".to_string()),
                     id: Err("no value supplied for id".to_string()),
-                    instance_id: Ok(Default::default()),
-                    lastping: Ok(Default::default()),
+                    instance_id: Ok(::std::default::Default::default()),
+                    lastping: Ok(::std::default::Default::default()),
                     recycle: Err("no value supplied for recycle".to_string()),
                     tasks: Err("no value supplied for tasks".to_string()),
                 }
@@ -1559,7 +1795,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     poweroff: Err("no value supplied for poweroff".to_string()),
-                    task: Ok(Default::default()),
+                    task: Ok(::std::default::Default::default()),
                 }
             }
         }

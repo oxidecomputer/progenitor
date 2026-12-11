@@ -13,7 +13,17 @@ pub mod prelude {
 #[allow(clippy::all)]
 pub mod types {
     ///`CrucibleOpts`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct CrucibleOpts {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub cert_pem: ::std::option::Option<::std::string::String>,
@@ -35,12 +45,22 @@ pub mod types {
 
     impl CrucibleOpts {
         pub fn builder() -> builder::CrucibleOpts {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`DiskAttachment`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DiskAttachment {
         pub disk_id: ::uuid::Uuid,
         pub generation_id: u64,
@@ -49,12 +69,22 @@ pub mod types {
 
     impl DiskAttachment {
         pub fn builder() -> builder::DiskAttachment {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`DiskAttachmentState`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub enum DiskAttachmentState {
         Detached,
         Destroyed,
@@ -69,7 +99,17 @@ pub mod types {
     }
 
     ///`DiskRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DiskRequest {
         pub device: ::std::string::String,
         #[serde(rename = "gen")]
@@ -82,14 +122,28 @@ pub mod types {
 
     impl DiskRequest {
         pub fn builder() -> builder::DiskRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Error information from a response.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Error {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub error_code: ::std::option::Option<::std::string::String>,
         pub message: ::std::string::String,
         pub request_id: ::std::string::String,
@@ -97,12 +151,22 @@ pub mod types {
 
     impl Error {
         pub fn builder() -> builder::Error {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`Instance`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Instance {
         pub disks: ::std::vec::Vec<DiskAttachment>,
         pub nics: ::std::vec::Vec<NetworkInterface>,
@@ -112,12 +176,22 @@ pub mod types {
 
     impl Instance {
         pub fn builder() -> builder::Instance {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceEnsureRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceEnsureRequest {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub cloud_init_bytes: ::std::option::Option<::std::string::String>,
@@ -132,12 +206,23 @@ pub mod types {
 
     impl InstanceEnsureRequest {
         pub fn builder() -> builder::InstanceEnsureRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceEnsureResponse`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceEnsureResponse {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub migrate: ::std::option::Option<InstanceMigrateInitiateResponse>,
@@ -145,24 +230,44 @@ pub mod types {
 
     impl InstanceEnsureResponse {
         pub fn builder() -> builder::InstanceEnsureResponse {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceGetResponse`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceGetResponse {
         pub instance: Instance,
     }
 
     impl InstanceGetResponse {
         pub fn builder() -> builder::InstanceGetResponse {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceMigrateInitiateRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceMigrateInitiateRequest {
         pub migration_id: ::uuid::Uuid,
         pub src_addr: ::std::string::String,
@@ -171,48 +276,89 @@ pub mod types {
 
     impl InstanceMigrateInitiateRequest {
         pub fn builder() -> builder::InstanceMigrateInitiateRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceMigrateInitiateResponse`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceMigrateInitiateResponse {
         pub migration_id: ::uuid::Uuid,
     }
 
     impl InstanceMigrateInitiateResponse {
         pub fn builder() -> builder::InstanceMigrateInitiateResponse {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceMigrateStatusRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceMigrateStatusRequest {
         pub migration_id: ::uuid::Uuid,
     }
 
     impl InstanceMigrateStatusRequest {
         pub fn builder() -> builder::InstanceMigrateStatusRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceMigrateStatusResponse`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceMigrateStatusResponse {
         pub state: MigrationState,
     }
 
     impl InstanceMigrateStatusResponse {
         pub fn builder() -> builder::InstanceMigrateStatusResponse {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceProperties`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceProperties {
         ///ID of the bootrom used to initialize this Instance.
         pub bootrom_id: ::uuid::Uuid,
@@ -232,7 +378,7 @@ pub mod types {
 
     impl InstanceProperties {
         pub fn builder() -> builder::InstanceProperties {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -260,6 +406,22 @@ pub mod types {
         Repairing,
         Failed,
         Destroyed,
+    }
+
+    impl ::std::convert::TryFrom<&str> for InstanceState {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for InstanceState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
     }
 
     impl ::std::fmt::Display for InstanceState {
@@ -298,24 +460,19 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for InstanceState {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for InstanceState {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`InstanceStateMonitorRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceStateMonitorRequest {
         #[serde(rename = "gen")]
         pub gen_: u64,
@@ -323,12 +480,23 @@ pub mod types {
 
     impl InstanceStateMonitorRequest {
         pub fn builder() -> builder::InstanceStateMonitorRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`InstanceStateMonitorResponse`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceStateMonitorResponse {
         #[serde(rename = "gen")]
         pub gen_: u64,
@@ -337,7 +505,7 @@ pub mod types {
 
     impl InstanceStateMonitorResponse {
         pub fn builder() -> builder::InstanceStateMonitorResponse {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -361,6 +529,22 @@ pub mod types {
         MigrateStart,
     }
 
+    impl ::std::convert::TryFrom<&str> for InstanceStateRequested {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for InstanceStateRequested {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for InstanceStateRequested {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -382,22 +566,6 @@ pub mod types {
                 "MigrateStart" => Ok(Self::MigrateStart),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for InstanceStateRequested {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for InstanceStateRequested {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
 
@@ -425,6 +593,22 @@ pub mod types {
         RamPull,
         Finish,
         Error,
+    }
+
+    impl ::std::convert::TryFrom<&str> for MigrationState {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for MigrationState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
     }
 
     impl ::std::fmt::Display for MigrationState {
@@ -463,24 +647,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for MigrationState {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for MigrationState {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`NetworkInterface`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct NetworkInterface {
         pub attachment: NetworkInterfaceAttachmentState,
         pub name: ::std::string::String,
@@ -488,12 +666,23 @@ pub mod types {
 
     impl NetworkInterface {
         pub fn builder() -> builder::NetworkInterface {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`NetworkInterfaceAttachmentState`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub enum NetworkInterfaceAttachmentState {
         Detached,
         Faulted,
@@ -507,7 +696,17 @@ pub mod types {
     }
 
     ///`NetworkInterfaceRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct NetworkInterfaceRequest {
         pub name: ::std::string::String,
         pub slot: Slot,
@@ -515,18 +714,30 @@ pub mod types {
 
     impl NetworkInterfaceRequest {
         pub fn builder() -> builder::NetworkInterfaceRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A stable index which is translated by Propolis into a PCI BDF, visible
     /// to the guest.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(transparent)]
     pub struct Slot(pub u8);
     impl ::std::ops::Deref for Slot {
         type Target = u8;
-        fn deref(&self) -> &u8 {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -557,7 +768,17 @@ pub mod types {
     }
 
     ///`VolumeConstructionRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum VolumeConstructionRequest {
         #[serde(rename = "volume")]
@@ -626,15 +847,15 @@ pub mod types {
         impl ::std::default::Default for CrucibleOpts {
             fn default() -> Self {
                 Self {
-                    cert_pem: Ok(Default::default()),
-                    control: Ok(Default::default()),
-                    flush_timeout: Ok(Default::default()),
+                    cert_pem: Ok(::std::default::Default::default()),
+                    control: Ok(::std::default::Default::default()),
+                    flush_timeout: Ok(::std::default::Default::default()),
                     id: Err("no value supplied for id".to_string()),
-                    key: Ok(Default::default()),
-                    key_pem: Ok(Default::default()),
+                    key: Ok(::std::default::Default::default()),
+                    key_pem: Ok(::std::default::Default::default()),
                     lossy: Err("no value supplied for lossy".to_string()),
                     read_only: Err("no value supplied for read_only".to_string()),
-                    root_cert_pem: Ok(Default::default()),
+                    root_cert_pem: Ok(::std::default::Default::default()),
                     target: Err("no value supplied for target".to_string()),
                 }
             }
@@ -984,7 +1205,7 @@ pub mod types {
         impl ::std::default::Default for Error {
             fn default() -> Self {
                 Self {
-                    error_code: Ok(Default::default()),
+                    error_code: Ok(::std::default::Default::default()),
                     message: Err("no value supplied for message".to_string()),
                     request_id: Err("no value supplied for request_id".to_string()),
                 }
@@ -1162,10 +1383,10 @@ pub mod types {
         impl ::std::default::Default for InstanceEnsureRequest {
             fn default() -> Self {
                 Self {
-                    cloud_init_bytes: Ok(Default::default()),
-                    disks: Ok(Default::default()),
-                    migrate: Ok(Default::default()),
-                    nics: Ok(Default::default()),
+                    cloud_init_bytes: Ok(::std::default::Default::default()),
+                    disks: Ok(::std::default::Default::default()),
+                    migrate: Ok(::std::default::Default::default()),
+                    nics: Ok(::std::default::Default::default()),
                     properties: Err("no value supplied for properties".to_string()),
                 }
             }
@@ -1264,7 +1485,7 @@ pub mod types {
         impl ::std::default::Default for InstanceEnsureResponse {
             fn default() -> Self {
                 Self {
-                    migrate: Ok(Default::default()),
+                    migrate: Ok(::std::default::Default::default()),
                 }
             }
         }
