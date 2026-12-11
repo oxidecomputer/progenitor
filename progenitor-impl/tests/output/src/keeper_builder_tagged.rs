@@ -13,7 +13,17 @@ pub mod prelude {
 #[allow(clippy::all)]
 pub mod types {
     ///`EnrolBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct EnrolBody {
         pub host: ::std::string::String,
         pub key: ::std::string::String,
@@ -21,24 +31,44 @@ pub mod types {
 
     impl EnrolBody {
         pub fn builder() -> builder::EnrolBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`GlobalJobsResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GlobalJobsResult {
         pub summary: ::std::vec::Vec<ReportSummary>,
     }
 
     impl GlobalJobsResult {
         pub fn builder() -> builder::GlobalJobsResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`OutputRecord`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OutputRecord {
         pub msg: ::std::string::String,
         pub stream: ::std::string::String,
@@ -47,12 +77,22 @@ pub mod types {
 
     impl OutputRecord {
         pub fn builder() -> builder::OutputRecord {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`PingResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct PingResult {
         pub host: ::std::string::String,
         pub ok: bool,
@@ -60,12 +100,22 @@ pub mod types {
 
     impl PingResult {
         pub fn builder() -> builder::PingResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportFinishBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportFinishBody {
         pub duration_millis: i32,
         pub end_time: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -75,12 +125,22 @@ pub mod types {
 
     impl ReportFinishBody {
         pub fn builder() -> builder::ReportFinishBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportId`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportId {
         pub host: ::std::string::String,
         pub job: ::std::string::String,
@@ -91,12 +151,22 @@ pub mod types {
 
     impl ReportId {
         pub fn builder() -> builder::ReportId {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportOutputBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportOutputBody {
         pub id: ReportId,
         pub record: OutputRecord,
@@ -104,24 +174,45 @@ pub mod types {
 
     impl ReportOutputBody {
         pub fn builder() -> builder::ReportOutputBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportResult`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportResult {
         pub existed_already: bool,
     }
 
     impl ReportResult {
         pub fn builder() -> builder::ReportResult {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportStartBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportStartBody {
         pub id: ReportId,
         pub script: ::std::string::String,
@@ -130,12 +221,22 @@ pub mod types {
 
     impl ReportStartBody {
         pub fn builder() -> builder::ReportStartBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ReportSummary`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ReportSummary {
         pub age_seconds: i32,
         pub duration_seconds: i32,
@@ -147,7 +248,7 @@ pub mod types {
 
     impl ReportSummary {
         pub fn builder() -> builder::ReportSummary {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 

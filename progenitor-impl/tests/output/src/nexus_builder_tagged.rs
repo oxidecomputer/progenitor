@@ -28,7 +28,17 @@ pub mod prelude {
 #[allow(clippy::all)]
 pub mod types {
     ///Describes properties that should uniquely identify a Gimlet.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Baseboard {
         pub part: ::std::string::String,
         pub revision: i64,
@@ -37,7 +47,7 @@ pub mod types {
 
     impl Baseboard {
         pub fn builder() -> builder::Baseboard {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -46,7 +56,9 @@ pub mod types {
     ///This type supports ranges similar to the `RangeTo`, `Range` and
     /// `RangeFrom` types in the standard library. Those cover `(..end)`,
     /// `(start..end)`, and `(start..)` respectively.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, PartialEq, PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum BinRangedouble {
         ///A range unbounded below and exclusively above, `..end`.
@@ -66,7 +78,18 @@ pub mod types {
     ///This type supports ranges similar to the `RangeTo`, `Range` and
     /// `RangeFrom` types in the standard library. Those cover `(..end)`,
     /// `(start..end)`, and `(start..)` respectively.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum BinRangeint64 {
         ///A range unbounded below and exclusively above, `..end`.
@@ -82,7 +105,9 @@ pub mod types {
     }
 
     ///Type storing bin edges and a count of samples within it.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Copy, Debug, PartialEq, PartialOrd,
+    )]
     pub struct Bindouble {
         ///The total count of samples in this bin.
         pub count: u64,
@@ -92,12 +117,23 @@ pub mod types {
 
     impl Bindouble {
         pub fn builder() -> builder::Bindouble {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Type storing bin edges and a count of samples within it.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Binint64 {
         ///The total count of samples in this bin.
         pub count: u64,
@@ -107,17 +143,17 @@ pub mod types {
 
     impl Binint64 {
         pub fn builder() -> builder::Binint64 {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`BlockSize`
-    #[derive(:: serde :: Serialize, Clone, Debug)]
+    #[derive(:: serde :: Serialize, Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
     #[serde(transparent)]
     pub struct BlockSize(i64);
     impl ::std::ops::Deref for BlockSize {
         type Target = i64;
-        fn deref(&self) -> &i64 {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -125,16 +161,6 @@ pub mod types {
     impl ::std::convert::From<BlockSize> for i64 {
         fn from(value: BlockSize) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for BlockSize {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value
-                .parse::<i64>()
-                .map_err(|e| ::std::string::ToString::to_string(&e).into())
-                .and_then(Self::try_from)
         }
     }
 
@@ -146,6 +172,22 @@ pub mod types {
             } else {
                 Ok(Self(value))
             }
+        }
+    }
+
+    impl ::std::fmt::Display for BlockSize {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for BlockSize {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value
+                .parse::<i64>()
+                .map_err(|e| ::std::string::ToString::to_string(&e).into())
+                .and_then(Self::try_from)
         }
     }
 
@@ -166,12 +208,24 @@ pub mod types {
     /// infallible, but an i64 constructor can fail (if the value is negative)
     /// and a u64 constructor can fail (if the value is larger than i64::MAX).
     /// We provide all of these for consumers' convenience.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(transparent)]
     pub struct ByteCount(pub u64);
     impl ::std::ops::Deref for ByteCount {
         type Target = u64;
-        fn deref(&self) -> &u64 {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -202,7 +256,17 @@ pub mod types {
     }
 
     ///Client view of a [`Certificate`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Certificate {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -219,12 +283,22 @@ pub mod types {
 
     impl Certificate {
         pub fn builder() -> builder::Certificate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`Certificate`](crate::external_api::views::Certificate)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct CertificateCreate {
         ///PEM file containing public certificate chain
         pub cert: ::std::vec::Vec<u8>,
@@ -238,12 +312,22 @@ pub mod types {
 
     impl CertificateCreate {
         pub fn builder() -> builder::CertificateCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct CertificateResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Certificate>,
@@ -254,13 +338,23 @@ pub mod types {
 
     impl CertificateResultsPage {
         pub fn builder() -> builder::CertificateResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Identity-related metadata that's included in "asset" public API objects
     /// (which generally have no name or description)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ComponentUpdate {
         pub component_type: UpdateableComponentType,
         ///unique, immutable, system-controlled identifier for each resource
@@ -274,12 +368,22 @@ pub mod types {
 
     impl ComponentUpdate {
         pub fn builder() -> builder::ComponentUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ComponentUpdateResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<ComponentUpdate>,
@@ -290,12 +394,14 @@ pub mod types {
 
     impl ComponentUpdateResultsPage {
         pub fn builder() -> builder::ComponentUpdateResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A cumulative or counter data type.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq, PartialOrd,
+    )]
     pub struct Cumulativedouble {
         pub start_time: ::chrono::DateTime<::chrono::offset::Utc>,
         pub value: f64,
@@ -303,12 +409,22 @@ pub mod types {
 
     impl Cumulativedouble {
         pub fn builder() -> builder::Cumulativedouble {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A cumulative or counter data type.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Cumulativeint64 {
         pub start_time: ::chrono::DateTime<::chrono::offset::Utc>,
         pub value: i64,
@@ -316,12 +432,14 @@ pub mod types {
 
     impl Cumulativeint64 {
         pub fn builder() -> builder::Cumulativeint64 {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A `Datum` is a single sampled data point from a metric.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq, PartialOrd,
+    )]
     #[serde(tag = "type", content = "datum")]
     pub enum Datum {
         #[serde(rename = "bool")]
@@ -426,6 +544,22 @@ pub mod types {
         HistogramF64,
     }
 
+    impl ::std::convert::TryFrom<&str> for DatumType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for DatumType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for DatumType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -460,24 +594,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for DatumType {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for DatumType {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`DerEncodedKeyPair`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DerEncodedKeyPair {
         ///request signing private key (base64 encoded der file)
         pub private_key: ::std::string::String,
@@ -487,12 +615,22 @@ pub mod types {
 
     impl DerEncodedKeyPair {
         pub fn builder() -> builder::DerEncodedKeyPair {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`DeviceAccessTokenRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DeviceAccessTokenRequest {
         pub client_id: ::uuid::Uuid,
         pub device_code: ::std::string::String,
@@ -501,36 +639,66 @@ pub mod types {
 
     impl DeviceAccessTokenRequest {
         pub fn builder() -> builder::DeviceAccessTokenRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`DeviceAuthRequest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DeviceAuthRequest {
         pub client_id: ::uuid::Uuid,
     }
 
     impl DeviceAuthRequest {
         pub fn builder() -> builder::DeviceAuthRequest {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`DeviceAuthVerify`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DeviceAuthVerify {
         pub user_code: ::std::string::String,
     }
 
     impl DeviceAuthVerify {
         pub fn builder() -> builder::DeviceAuthVerify {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`Digest`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type", content = "value")]
     pub enum Digest {
         #[serde(rename = "sha256")]
@@ -538,7 +706,17 @@ pub mod types {
     }
 
     ///Client view of a [`Disk`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Disk {
         pub block_size: ByteCount,
         ///human-readable free-form text about a resource
@@ -563,12 +741,22 @@ pub mod types {
 
     impl Disk {
         pub fn builder() -> builder::Disk {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`Disk`](omicron_common::api::external::Disk)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DiskCreate {
         pub description: ::std::string::String,
         ///initial source for this disk
@@ -580,19 +768,29 @@ pub mod types {
 
     impl DiskCreate {
         pub fn builder() -> builder::DiskCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///TODO-v1: Delete this Parameters for the [`Disk`](omicron_common::api::external::Disk) to be attached or detached to an instance
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DiskIdentifier {
         pub name: Name,
     }
 
     impl DiskIdentifier {
         pub fn builder() -> builder::DiskIdentifier {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -624,6 +822,22 @@ pub mod types {
         WriteBytes,
     }
 
+    impl ::std::convert::TryFrom<&str> for DiskMetricName {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for DiskMetricName {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for DiskMetricName {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -652,36 +866,40 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for DiskMetricName {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for DiskMetricName {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`DiskPath`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DiskPath {
         pub disk: NameOrId,
     }
 
     impl DiskPath {
         pub fn builder() -> builder::DiskPath {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct DiskResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Disk>,
@@ -692,12 +910,22 @@ pub mod types {
 
     impl DiskResultsPage {
         pub fn builder() -> builder::DiskResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Different sources for a disk
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum DiskSource {
         ///Create a blank disk
@@ -719,7 +947,17 @@ pub mod types {
     }
 
     ///State of a Disk (primarily: attached or not)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "state", content = "instance")]
     pub enum DiskState {
         ///Disk is being initialized
@@ -746,7 +984,17 @@ pub mod types {
     }
 
     ///OS image distribution
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Distribution {
         ///The name of the distribution (e.g. "alpine" or "ubuntu")
         pub name: Name,
@@ -756,14 +1004,28 @@ pub mod types {
 
     impl Distribution {
         pub fn builder() -> builder::Distribution {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Error information from a response.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Error {
-        #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+        #[serde(
+            default,
+            deserialize_with = "::json_serde::deserialize_some",
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
         pub error_code: ::std::option::Option<::std::string::String>,
         pub message: ::std::string::String,
         pub request_id: ::std::string::String,
@@ -771,12 +1033,22 @@ pub mod types {
 
     impl Error {
         pub fn builder() -> builder::Error {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`ExternalIp`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ExternalIp {
         pub ip: ::std::net::IpAddr,
         pub kind: IpKind,
@@ -784,12 +1056,22 @@ pub mod types {
 
     impl ExternalIp {
         pub fn builder() -> builder::ExternalIp {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Parameters for creating an external IP address for instances.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum ExternalIpCreate {
         ///An IP address providing both inbound and outbound access. The
@@ -803,7 +1085,17 @@ pub mod types {
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ExternalIpResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<ExternalIp>,
@@ -814,12 +1106,22 @@ pub mod types {
 
     impl ExternalIpResultsPage {
         pub fn builder() -> builder::ExternalIpResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///The name and type information for a field of a timeseries schema.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct FieldSchema {
         pub name: ::std::string::String,
         pub source: FieldSource,
@@ -828,7 +1130,7 @@ pub mod types {
 
     impl FieldSchema {
         pub fn builder() -> builder::FieldSchema {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -852,6 +1154,22 @@ pub mod types {
         Metric,
     }
 
+    impl ::std::convert::TryFrom<&str> for FieldSource {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for FieldSource {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for FieldSource {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -869,22 +1187,6 @@ pub mod types {
                 "metric" => Ok(Self::Metric),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for FieldSource {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for FieldSource {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
 
@@ -914,6 +1216,22 @@ pub mod types {
         Bool,
     }
 
+    impl ::std::convert::TryFrom<&str> for FieldType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for FieldType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for FieldType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -940,22 +1258,6 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for FieldType {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for FieldType {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`FleetRole`
     #[derive(
         :: serde :: Deserialize,
@@ -976,6 +1278,22 @@ pub mod types {
         Collaborator,
         #[serde(rename = "viewer")]
         Viewer,
+    }
+
+    impl ::std::convert::TryFrom<&str> for FleetRole {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for FleetRole {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
     }
 
     impl ::std::fmt::Display for FleetRole {
@@ -1000,29 +1318,23 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for FleetRole {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for FleetRole {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`Policy`], which describes how this resource may be
     /// accessed
     ///
     ///Note that the Policy only describes access granted explicitly for this
     /// resource.  The policies of parent resources can also cause a user to
     /// have access to this resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct FleetRolePolicy {
         ///Roles directly assigned on this resource
         pub role_assignments: ::std::vec::Vec<FleetRoleRoleAssignment>,
@@ -1030,7 +1342,7 @@ pub mod types {
 
     impl FleetRolePolicy {
         pub fn builder() -> builder::FleetRolePolicy {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -1040,7 +1352,17 @@ pub mod types {
     ///The resource is not part of this structure.  Rather, [`RoleAssignment`]s
     /// are put into a [`Policy`] and that Policy is applied to a particular
     /// resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct FleetRoleRoleAssignment {
         pub identity_id: ::uuid::Uuid,
         pub identity_type: IdentityType,
@@ -1049,12 +1371,22 @@ pub mod types {
 
     impl FleetRoleRoleAssignment {
         pub fn builder() -> builder::FleetRoleRoleAssignment {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of global Images
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GlobalImage {
         ///size of blocks in bytes
         pub block_size: ByteCount,
@@ -1084,12 +1416,22 @@ pub mod types {
 
     impl GlobalImage {
         pub fn builder() -> builder::GlobalImage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for an [`GlobalImage`](crate::external_api::views::GlobalImage)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GlobalImageCreate {
         ///block size in bytes
         pub block_size: BlockSize,
@@ -1103,12 +1445,22 @@ pub mod types {
 
     impl GlobalImageCreate {
         pub fn builder() -> builder::GlobalImageCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GlobalImageResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<GlobalImage>,
@@ -1119,12 +1471,22 @@ pub mod types {
 
     impl GlobalImageResultsPage {
         pub fn builder() -> builder::GlobalImageResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a [`Group`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Group {
         ///Human-readable name that can identify the group
         pub display_name: ::std::string::String,
@@ -1135,12 +1497,22 @@ pub mod types {
 
     impl Group {
         pub fn builder() -> builder::Group {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct GroupResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Group>,
@@ -1151,7 +1523,7 @@ pub mod types {
 
     impl GroupResultsPage {
         pub fn builder() -> builder::GroupResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -1197,7 +1569,9 @@ pub mod types {
     /// _always_ a `Bin::Range` or a `Bin::RangeFrom` after construction. In
     /// fact, every bin is one of those variants, the `BinRange::RangeTo` is
     /// only provided as a convenience during construction.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq, PartialOrd,
+    )]
     pub struct Histogramdouble {
         pub bins: ::std::vec::Vec<Bindouble>,
         pub n_samples: u64,
@@ -1206,7 +1580,7 @@ pub mod types {
 
     impl Histogramdouble {
         pub fn builder() -> builder::Histogramdouble {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -1252,7 +1626,17 @@ pub mod types {
     /// _always_ a `Bin::Range` or a `Bin::RangeFrom` after construction. In
     /// fact, every bin is one of those variants, the `BinRange::RangeTo` is
     /// only provided as a convenience during construction.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Histogramint64 {
         pub bins: ::std::vec::Vec<Binint64>,
         pub n_samples: u64,
@@ -1261,7 +1645,7 @@ pub mod types {
 
     impl Histogramint64 {
         pub fn builder() -> builder::Histogramint64 {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -1286,6 +1670,22 @@ pub mod types {
         IdAscending,
     }
 
+    impl ::std::convert::TryFrom<&str> for IdSortMode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for IdSortMode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for IdSortMode {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -1304,24 +1704,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for IdSortMode {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for IdSortMode {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of an [`IdentityProvider`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IdentityProvider {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -1339,12 +1733,22 @@ pub mod types {
 
     impl IdentityProvider {
         pub fn builder() -> builder::IdentityProvider {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IdentityProviderResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<IdentityProvider>,
@@ -1355,7 +1759,7 @@ pub mod types {
 
     impl IdentityProviderResultsPage {
         pub fn builder() -> builder::IdentityProviderResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -1378,6 +1782,22 @@ pub mod types {
         Saml,
     }
 
+    impl ::std::convert::TryFrom<&str> for IdentityProviderType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for IdentityProviderType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for IdentityProviderType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -1393,22 +1813,6 @@ pub mod types {
                 "saml" => Ok(Self::Saml),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for IdentityProviderType {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for IdentityProviderType {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
 
@@ -1432,6 +1836,22 @@ pub mod types {
         SiloGroup,
     }
 
+    impl ::std::convert::TryFrom<&str> for IdentityType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for IdentityType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for IdentityType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -1452,24 +1872,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for IdentityType {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for IdentityType {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`IdpMetadataSource`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum IdpMetadataSource {
         #[serde(rename = "url")]
@@ -1479,7 +1893,17 @@ pub mod types {
     }
 
     ///Client view of project Images
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Image {
         ///size of blocks in bytes
         pub block_size: ByteCount,
@@ -1510,12 +1934,22 @@ pub mod types {
 
     impl Image {
         pub fn builder() -> builder::Image {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for an [`Image`](crate::external_api::views::Image)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ImageCreate {
         ///block size in bytes
         pub block_size: BlockSize,
@@ -1527,12 +1961,22 @@ pub mod types {
 
     impl ImageCreate {
         pub fn builder() -> builder::ImageCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ImageResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Image>,
@@ -1543,12 +1987,22 @@ pub mod types {
 
     impl ImageResultsPage {
         pub fn builder() -> builder::ImageResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///The source of the underlying image.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum ImageSource {
         #[serde(rename = "url")]
@@ -1562,7 +2016,17 @@ pub mod types {
     }
 
     ///Client view of an [`Instance`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Instance {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -1588,17 +2052,29 @@ pub mod types {
 
     impl Instance {
         pub fn builder() -> builder::Instance {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///The number of CPUs in an Instance
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(transparent)]
     pub struct InstanceCpuCount(pub u16);
     impl ::std::ops::Deref for InstanceCpuCount {
         type Target = u16;
-        fn deref(&self) -> &u16 {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -1629,7 +2105,17 @@ pub mod types {
     }
 
     ///Create-time parameters for an [`Instance`](omicron_common::api::external::Instance)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceCreate {
         pub description: ::std::string::String,
         ///The disks to be created or attached for this instance.
@@ -1656,18 +2142,28 @@ pub mod types {
         ///User data for instance initialization systems (such as cloud-init).
         /// Must be a Base64-encoded string, as specified in RFC 4648 § 4 (+ and
         /// / characters with padding). Maximum 32 KiB unencoded data.
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "::std::string::String::is_empty")]
         pub user_data: ::std::string::String,
     }
 
     impl InstanceCreate {
         pub fn builder() -> builder::InstanceCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Describe the instance's disks at creation time
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type")]
     pub enum InstanceDiskAttachment {
         ///During instance creation, create and attach disks
@@ -1689,20 +2185,40 @@ pub mod types {
     }
 
     ///Migration parameters for an [`Instance`](omicron_common::api::external::Instance)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceMigrate {
         pub dst_sled_id: ::uuid::Uuid,
     }
 
     impl InstanceMigrate {
         pub fn builder() -> builder::InstanceMigrate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Describes an attachment of a `NetworkInterface` to an `Instance`, at the
     /// time the instance is created.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type", content = "params")]
     pub enum InstanceNetworkInterfaceAttachment {
         ///Create one or more `NetworkInterface`s for the `Instance`.
@@ -1730,7 +2246,17 @@ pub mod types {
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Instance>,
@@ -1741,12 +2267,22 @@ pub mod types {
 
     impl InstanceResultsPage {
         pub fn builder() -> builder::InstanceResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Contents of an Instance's serial console buffer.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct InstanceSerialConsoleData {
         ///The bytes starting from the requested offset up to either the end of
         /// the buffer or the request's `max_bytes`. Provided as a u8 array
@@ -1759,7 +2295,7 @@ pub mod types {
 
     impl InstanceSerialConsoleData {
         pub fn builder() -> builder::InstanceSerialConsoleData {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -1816,6 +2352,22 @@ pub mod types {
         Destroyed,
     }
 
+    impl ::std::convert::TryFrom<&str> for InstanceState {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for InstanceState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for InstanceState {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -1852,22 +2404,6 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for InstanceState {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for InstanceState {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///The kind of an external IP address for an instance
     #[derive(
         :: serde :: Deserialize,
@@ -1886,6 +2422,22 @@ pub mod types {
         Ephemeral,
         #[serde(rename = "floating")]
         Floating,
+    }
+
+    impl ::std::convert::TryFrom<&str> for IpKind {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for IpKind {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
     }
 
     impl ::std::fmt::Display for IpKind {
@@ -1908,28 +2460,50 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for IpKind {
+    ///`IpNet`
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    #[serde(untagged)]
+    pub enum IpNet {
+        V4(Ipv4Net),
+        V6(Ipv6Net),
+    }
+
+    impl ::std::convert::From<Ipv4Net> for IpNet {
+        fn from(value: Ipv4Net) -> Self {
+            Self::V4(value)
+        }
+    }
+
+    impl ::std::convert::From<Ipv6Net> for IpNet {
+        fn from(value: Ipv6Net) -> Self {
+            Self::V6(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for IpNet {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
             value.parse()
         }
     }
 
-    impl ::std::convert::TryFrom<::std::string::String> for IpKind {
+    impl ::std::convert::TryFrom<::std::string::String> for IpNet {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
             value.parse()
         }
-    }
-
-    ///`IpNet`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
-    #[serde(untagged)]
-    pub enum IpNet {
-        V4(Ipv4Net),
-        V6(Ipv6Net),
     }
 
     impl ::std::fmt::Display for IpNet {
@@ -1954,37 +2528,19 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for IpNet {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for IpNet {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::From<Ipv4Net> for IpNet {
-        fn from(value: Ipv4Net) -> Self {
-            Self::V4(value)
-        }
-    }
-
-    impl ::std::convert::From<Ipv6Net> for IpNet {
-        fn from(value: Ipv6Net) -> Self {
-            Self::V6(value)
-        }
-    }
-
     ///Identity-related metadata that's included in nearly all public API
     /// objects
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IpPool {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -2000,14 +2556,24 @@ pub mod types {
 
     impl IpPool {
         pub fn builder() -> builder::IpPool {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for an IP Pool.
     ///
     ///See [`IpPool`](crate::external_api::views::IpPool)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IpPoolCreate {
         pub description: ::std::string::String,
         pub name: Name,
@@ -2015,12 +2581,22 @@ pub mod types {
 
     impl IpPoolCreate {
         pub fn builder() -> builder::IpPoolCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`IpPoolRange`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IpPoolRange {
         pub id: ::uuid::Uuid,
         pub range: IpRange,
@@ -2029,12 +2605,22 @@ pub mod types {
 
     impl IpPoolRange {
         pub fn builder() -> builder::IpPoolRange {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IpPoolRangeResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<IpPoolRange>,
@@ -2045,12 +2631,22 @@ pub mod types {
 
     impl IpPoolRangeResultsPage {
         pub fn builder() -> builder::IpPoolRangeResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IpPoolResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<IpPool>,
@@ -2061,12 +2657,23 @@ pub mod types {
 
     impl IpPoolResultsPage {
         pub fn builder() -> builder::IpPoolResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Parameters for updating an IP Pool
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct IpPoolUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -2076,12 +2683,22 @@ pub mod types {
 
     impl IpPoolUpdate {
         pub fn builder() -> builder::IpPoolUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`IpRange`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(untagged)]
     pub enum IpRange {
         V4(Ipv4Range),
@@ -2106,7 +2723,7 @@ pub mod types {
     pub struct Ipv4Net(::std::string::String);
     impl ::std::ops::Deref for Ipv4Net {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -2114,13 +2731,6 @@ pub mod types {
     impl ::std::convert::From<Ipv4Net> for ::std::string::String {
         fn from(value: Ipv4Net) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for Ipv4Net {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -2157,6 +2767,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for Ipv4Net {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for Ipv4Net {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for Ipv4Net {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -2172,7 +2795,17 @@ pub mod types {
     ///A non-decreasing IPv4 address range, inclusive of both ends.
     ///
     ///The first address must be less than or equal to the last address.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Ipv4Range {
         pub first: ::std::net::Ipv4Addr,
         pub last: ::std::net::Ipv4Addr,
@@ -2180,7 +2813,7 @@ pub mod types {
 
     impl Ipv4Range {
         pub fn builder() -> builder::Ipv4Range {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2190,7 +2823,7 @@ pub mod types {
     pub struct Ipv6Net(::std::string::String);
     impl ::std::ops::Deref for Ipv6Net {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -2198,13 +2831,6 @@ pub mod types {
     impl ::std::convert::From<Ipv6Net> for ::std::string::String {
         fn from(value: Ipv6Net) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for Ipv6Net {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -2240,6 +2866,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for Ipv6Net {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for Ipv6Net {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for Ipv6Net {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -2255,7 +2894,17 @@ pub mod types {
     ///A non-decreasing IPv6 address range, inclusive of both ends.
     ///
     ///The first address must be less than or equal to the last address.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Ipv6Range {
         pub first: ::std::net::Ipv6Addr,
         pub last: ::std::net::Ipv6Addr,
@@ -2263,7 +2912,7 @@ pub mod types {
 
     impl Ipv6Range {
         pub fn builder() -> builder::Ipv6Range {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2274,7 +2923,7 @@ pub mod types {
     pub struct L4PortRange(::std::string::String);
     impl ::std::ops::Deref for L4PortRange {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -2285,21 +2934,14 @@ pub mod types {
         }
     }
 
-    impl ::std::str::FromStr for L4PortRange {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
-        }
-    }
-
     impl ::std::convert::TryFrom<&str> for L4PortRange {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 11usize {
-                return Err("longer than 11 characters".into());
-            }
             if value.chars().count() < 1usize {
                 return Err("shorter than 1 characters".into());
+            }
+            if value.chars().count() > 11usize {
+                return Err("longer than 11 characters".into());
             }
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
@@ -2321,6 +2963,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for L4PortRange {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for L4PortRange {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for L4PortRange {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -2339,7 +2994,7 @@ pub mod types {
     pub struct MacAddr(::std::string::String);
     impl ::std::ops::Deref for MacAddr {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -2350,21 +3005,14 @@ pub mod types {
         }
     }
 
-    impl ::std::str::FromStr for MacAddr {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
-        }
-    }
-
     impl ::std::convert::TryFrom<&str> for MacAddr {
         type Error = self::error::ConversionError;
         fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            if value.chars().count() > 17usize {
-                return Err("longer than 17 characters".into());
-            }
             if value.chars().count() < 17usize {
                 return Err("shorter than 17 characters".into());
+            }
+            if value.chars().count() > 17usize {
+                return Err("longer than 17 characters".into());
             }
             static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
                 ::std::sync::LazyLock::new(|| {
@@ -2389,6 +3037,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for MacAddr {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for MacAddr {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for MacAddr {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -2402,7 +3063,9 @@ pub mod types {
     }
 
     ///A `Measurement` is a timestamped datum from a single metric
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq, PartialOrd,
+    )]
     pub struct Measurement {
         pub datum: Datum,
         pub timestamp: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -2410,12 +3073,14 @@ pub mod types {
 
     impl Measurement {
         pub fn builder() -> builder::Measurement {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, PartialEq, PartialOrd,
+    )]
     pub struct MeasurementResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Measurement>,
@@ -2426,7 +3091,7 @@ pub mod types {
 
     impl MeasurementResultsPage {
         pub fn builder() -> builder::MeasurementResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2438,7 +3103,7 @@ pub mod types {
     pub struct Name(::std::string::String);
     impl ::std::ops::Deref for Name {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -2446,13 +3111,6 @@ pub mod types {
     impl ::std::convert::From<Name> for ::std::string::String {
         fn from(value: Name) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for Name {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -2483,6 +3141,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for Name {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for Name {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for Name {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -2496,11 +3167,49 @@ pub mod types {
     }
 
     ///`NameOrId`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(untagged)]
     pub enum NameOrId {
         Id(::uuid::Uuid),
         Name(Name),
+    }
+
+    impl ::std::convert::From<::uuid::Uuid> for NameOrId {
+        fn from(value: ::uuid::Uuid) -> Self {
+            Self::Id(value)
+        }
+    }
+
+    impl ::std::convert::From<Name> for NameOrId {
+        fn from(value: Name) -> Self {
+            Self::Name(value)
+        }
+    }
+
+    impl ::std::convert::TryFrom<&str> for NameOrId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for NameOrId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
     }
 
     impl ::std::fmt::Display for NameOrId {
@@ -2522,34 +3231,6 @@ pub mod types {
             } else {
                 Err("string conversion failed for all variants".into())
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for NameOrId {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for NameOrId {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::From<::uuid::Uuid> for NameOrId {
-        fn from(value: ::uuid::Uuid) -> Self {
-            Self::Id(value)
-        }
-    }
-
-    impl ::std::convert::From<Name> for NameOrId {
-        fn from(value: Name) -> Self {
-            Self::Name(value)
         }
     }
 
@@ -2578,6 +3259,22 @@ pub mod types {
         IdAscending,
     }
 
+    impl ::std::convert::TryFrom<&str> for NameOrIdSortMode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for NameOrIdSortMode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for NameOrIdSortMode {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -2597,22 +3294,6 @@ pub mod types {
                 "id_ascending" => Ok(Self::IdAscending),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for NameOrIdSortMode {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for NameOrIdSortMode {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
 
@@ -2637,6 +3318,22 @@ pub mod types {
         NameAscending,
     }
 
+    impl ::std::convert::TryFrom<&str> for NameSortMode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for NameSortMode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for NameSortMode {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -2655,24 +3352,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for NameSortMode {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for NameSortMode {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///A `NetworkInterface` represents a virtual network interface device.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct NetworkInterface {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -2701,12 +3392,22 @@ pub mod types {
 
     impl NetworkInterface {
         pub fn builder() -> builder::NetworkInterface {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`NetworkInterface`](omicron_common::api::external::NetworkInterface)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct NetworkInterfaceCreate {
         pub description: ::std::string::String,
         ///The IP address for the interface. One will be auto-assigned if not
@@ -2722,12 +3423,22 @@ pub mod types {
 
     impl NetworkInterfaceCreate {
         pub fn builder() -> builder::NetworkInterfaceCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct NetworkInterfaceResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<NetworkInterface>,
@@ -2738,7 +3449,7 @@ pub mod types {
 
     impl NetworkInterfaceResultsPage {
         pub fn builder() -> builder::NetworkInterfaceResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2746,7 +3457,18 @@ pub mod types {
     ///
     ///Note that modifying IP addresses for an interface is not yet supported,
     /// a new interface must be created instead.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct NetworkInterfaceUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -2769,7 +3491,7 @@ pub mod types {
 
     impl NetworkInterfaceUpdate {
         pub fn builder() -> builder::NetworkInterfaceUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2784,6 +3506,7 @@ pub mod types {
         :: serde :: Serialize,
         Clone,
         Debug,
+        Default,
         Eq,
         Hash,
         Ord,
@@ -2794,7 +3517,7 @@ pub mod types {
     pub struct NodeName(pub ::std::string::String);
     impl ::std::ops::Deref for NodeName {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -2825,7 +3548,17 @@ pub mod types {
     }
 
     ///Client view of an [`Organization`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Organization {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -2841,12 +3574,22 @@ pub mod types {
 
     impl Organization {
         pub fn builder() -> builder::Organization {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for an [`Organization`](crate::external_api::views::Organization)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OrganizationCreate {
         pub description: ::std::string::String,
         pub name: Name,
@@ -2854,12 +3597,22 @@ pub mod types {
 
     impl OrganizationCreate {
         pub fn builder() -> builder::OrganizationCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OrganizationResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Organization>,
@@ -2870,7 +3623,7 @@ pub mod types {
 
     impl OrganizationResultsPage {
         pub fn builder() -> builder::OrganizationResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2896,6 +3649,22 @@ pub mod types {
         Viewer,
     }
 
+    impl ::std::convert::TryFrom<&str> for OrganizationRole {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for OrganizationRole {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for OrganizationRole {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -2918,29 +3687,23 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for OrganizationRole {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for OrganizationRole {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`Policy`], which describes how this resource may be
     /// accessed
     ///
     ///Note that the Policy only describes access granted explicitly for this
     /// resource.  The policies of parent resources can also cause a user to
     /// have access to this resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OrganizationRolePolicy {
         ///Roles directly assigned on this resource
         pub role_assignments: ::std::vec::Vec<OrganizationRoleRoleAssignment>,
@@ -2948,7 +3711,7 @@ pub mod types {
 
     impl OrganizationRolePolicy {
         pub fn builder() -> builder::OrganizationRolePolicy {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2958,7 +3721,17 @@ pub mod types {
     ///The resource is not part of this structure.  Rather, [`RoleAssignment`]s
     /// are put into a [`Policy`] and that Policy is applied to a particular
     /// resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OrganizationRoleRoleAssignment {
         pub identity_id: ::uuid::Uuid,
         pub identity_type: IdentityType,
@@ -2967,12 +3740,23 @@ pub mod types {
 
     impl OrganizationRoleRoleAssignment {
         pub fn builder() -> builder::OrganizationRoleRoleAssignment {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of an [`Organization`](crate::external_api::views::Organization)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct OrganizationUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -2982,7 +3766,7 @@ pub mod types {
 
     impl OrganizationUpdate {
         pub fn builder() -> builder::OrganizationUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -2992,7 +3776,7 @@ pub mod types {
     pub struct Password(::std::string::String);
     impl ::std::ops::Deref for Password {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -3000,13 +3784,6 @@ pub mod types {
     impl ::std::convert::From<Password> for ::std::string::String {
         fn from(value: Password) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for Password {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -3029,6 +3806,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for Password {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for Password {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for Password {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -3042,7 +3832,17 @@ pub mod types {
     }
 
     ///Client view of a [`PhysicalDisk`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct PhysicalDisk {
         pub disk_type: PhysicalDiskType,
         ///unique, immutable, system-controlled identifier for each resource
@@ -3061,12 +3861,22 @@ pub mod types {
 
     impl PhysicalDisk {
         pub fn builder() -> builder::PhysicalDisk {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct PhysicalDiskResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<PhysicalDisk>,
@@ -3077,7 +3887,7 @@ pub mod types {
 
     impl PhysicalDiskResultsPage {
         pub fn builder() -> builder::PhysicalDiskResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3101,6 +3911,22 @@ pub mod types {
         External,
     }
 
+    impl ::std::convert::TryFrom<&str> for PhysicalDiskType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for PhysicalDiskType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for PhysicalDiskType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -3121,24 +3947,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for PhysicalDiskType {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for PhysicalDiskType {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`Project`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Project {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -3155,12 +3975,22 @@ pub mod types {
 
     impl Project {
         pub fn builder() -> builder::Project {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`Project`](crate::external_api::views::Project)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ProjectCreate {
         pub description: ::std::string::String,
         pub name: Name,
@@ -3168,12 +3998,22 @@ pub mod types {
 
     impl ProjectCreate {
         pub fn builder() -> builder::ProjectCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ProjectResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Project>,
@@ -3184,7 +4024,7 @@ pub mod types {
 
     impl ProjectResultsPage {
         pub fn builder() -> builder::ProjectResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3210,6 +4050,22 @@ pub mod types {
         Viewer,
     }
 
+    impl ::std::convert::TryFrom<&str> for ProjectRole {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for ProjectRole {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for ProjectRole {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -3232,29 +4088,23 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for ProjectRole {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for ProjectRole {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`Policy`], which describes how this resource may be
     /// accessed
     ///
     ///Note that the Policy only describes access granted explicitly for this
     /// resource.  The policies of parent resources can also cause a user to
     /// have access to this resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ProjectRolePolicy {
         ///Roles directly assigned on this resource
         pub role_assignments: ::std::vec::Vec<ProjectRoleRoleAssignment>,
@@ -3262,7 +4112,7 @@ pub mod types {
 
     impl ProjectRolePolicy {
         pub fn builder() -> builder::ProjectRolePolicy {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3272,7 +4122,17 @@ pub mod types {
     ///The resource is not part of this structure.  Rather, [`RoleAssignment`]s
     /// are put into a [`Policy`] and that Policy is applied to a particular
     /// resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ProjectRoleRoleAssignment {
         pub identity_id: ::uuid::Uuid,
         pub identity_type: IdentityType,
@@ -3281,12 +4141,23 @@ pub mod types {
 
     impl ProjectRoleRoleAssignment {
         pub fn builder() -> builder::ProjectRoleRoleAssignment {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of a [`Project`](crate::external_api::views::Project)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct ProjectUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -3296,12 +4167,22 @@ pub mod types {
 
     impl ProjectUpdate {
         pub fn builder() -> builder::ProjectUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of an [`Rack`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Rack {
         ///unique, immutable, system-controlled identifier for each resource
         pub id: ::uuid::Uuid,
@@ -3313,12 +4194,22 @@ pub mod types {
 
     impl Rack {
         pub fn builder() -> builder::Rack {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct RackResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Rack>,
@@ -3329,12 +4220,22 @@ pub mod types {
 
     impl RackResultsPage {
         pub fn builder() -> builder::RackResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a [`Role`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Role {
         pub description: ::std::string::String,
         pub name: RoleName,
@@ -3342,7 +4243,7 @@ pub mod types {
 
     impl Role {
         pub fn builder() -> builder::Role {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3352,7 +4253,7 @@ pub mod types {
     pub struct RoleName(::std::string::String);
     impl ::std::ops::Deref for RoleName {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -3360,13 +4261,6 @@ pub mod types {
     impl ::std::convert::From<RoleName> for ::std::string::String {
         fn from(value: RoleName) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for RoleName {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -3396,6 +4290,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for RoleName {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for RoleName {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for RoleName {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -3409,7 +4316,17 @@ pub mod types {
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct RoleResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Role>,
@@ -3420,7 +4337,7 @@ pub mod types {
 
     impl RoleResultsPage {
         pub fn builder() -> builder::RoleResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3430,7 +4347,17 @@ pub mod types {
     ///When traffic is to be sent to a destination that is within a given
     /// `RouteDestination`, the corresponding [`RouterRoute`] applies, and
     /// traffic will be forward to the [`RouteTarget`] for that rule.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type", content = "value")]
     pub enum RouteDestination {
         ///Route applies to traffic destined for a specific IP address
@@ -3461,7 +4388,17 @@ pub mod types {
 
     ///A `RouteTarget` describes the possible locations that traffic matching a
     /// route destination can be sent.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type", content = "value")]
     pub enum RouteTarget {
         ///Forward traffic to a particular IP address.
@@ -3489,7 +4426,17 @@ pub mod types {
 
     ///A route defines a rule that governs where traffic should be sent based
     /// on its destination.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct RouterRoute {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -3511,12 +4458,22 @@ pub mod types {
 
     impl RouterRoute {
         pub fn builder() -> builder::RouterRoute {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`RouterRoute`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct RouterRouteCreateParams {
         pub description: ::std::string::String,
         pub destination: RouteDestination,
@@ -3526,7 +4483,7 @@ pub mod types {
 
     impl RouterRouteCreateParams {
         pub fn builder() -> builder::RouterRouteCreateParams {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3571,6 +4528,22 @@ pub mod types {
         Custom,
     }
 
+    impl ::std::convert::TryFrom<&str> for RouterRouteKind {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for RouterRouteKind {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for RouterRouteKind {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -3595,24 +4568,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for RouterRouteKind {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for RouterRouteKind {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct RouterRouteResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<RouterRoute>,
@@ -3623,12 +4590,22 @@ pub mod types {
 
     impl RouterRouteResultsPage {
         pub fn builder() -> builder::RouterRouteResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of a [`RouterRoute`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct RouterRouteUpdateParams {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -3640,12 +4617,12 @@ pub mod types {
 
     impl RouterRouteUpdateParams {
         pub fn builder() -> builder::RouterRouteUpdateParams {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`Saga`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
     pub struct Saga {
         pub id: ::uuid::Uuid,
         pub state: SagaState,
@@ -3653,12 +4630,12 @@ pub mod types {
 
     impl Saga {
         pub fn builder() -> builder::Saga {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`SagaErrorInfo`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
     #[serde(tag = "error")]
     pub enum SagaErrorInfo {
         #[serde(rename = "action_failed")]
@@ -3674,7 +4651,7 @@ pub mod types {
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
     pub struct SagaResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Saga>,
@@ -3685,12 +4662,12 @@ pub mod types {
 
     impl SagaResultsPage {
         pub fn builder() -> builder::SagaResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`SagaState`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
     #[serde(tag = "state")]
     pub enum SagaState {
         #[serde(rename = "running")]
@@ -3706,7 +4683,17 @@ pub mod types {
 
     ///Identity-related metadata that's included in nearly all public API
     /// objects
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SamlIdentityProvider {
         ///service provider endpoint where the response will be sent
         pub acs_url: ::std::string::String,
@@ -3736,12 +4723,22 @@ pub mod types {
 
     impl SamlIdentityProvider {
         pub fn builder() -> builder::SamlIdentityProvider {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time identity-related parameters
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SamlIdentityProviderCreate {
         ///service provider endpoint where the response will be sent
         pub acs_url: ::std::string::String,
@@ -3769,7 +4766,7 @@ pub mod types {
 
     impl SamlIdentityProviderCreate {
         pub fn builder() -> builder::SamlIdentityProviderCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3779,7 +4776,7 @@ pub mod types {
     pub struct SemverVersion(::std::string::String);
     impl ::std::ops::Deref for SemverVersion {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -3787,13 +4784,6 @@ pub mod types {
     impl ::std::convert::From<SemverVersion> for ::std::string::String {
         fn from(value: SemverVersion) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for SemverVersion {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -3817,6 +4807,19 @@ pub mod types {
             value: ::std::string::String,
         ) -> ::std::result::Result<Self, self::error::ConversionError> {
             ::std::convert::TryFrom::try_from(value.as_str())
+        }
+    }
+
+    impl ::std::fmt::Display for SemverVersion {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for SemverVersion {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -3851,6 +4854,22 @@ pub mod types {
         ExternalApi,
     }
 
+    impl ::std::convert::TryFrom<&str> for ServiceUsingCertificate {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for ServiceUsingCertificate {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for ServiceUsingCertificate {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -3869,24 +4888,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for ServiceUsingCertificate {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for ServiceUsingCertificate {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a ['Silo']
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Silo {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -3907,12 +4920,22 @@ pub mod types {
 
     impl Silo {
         pub fn builder() -> builder::Silo {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`Silo`](crate::external_api::views::Silo)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SiloCreate {
         ///If set, this group will be created during Silo creation and granted
         /// the "Silo Admin" role. Identity providers can assert that users
@@ -3932,7 +4955,7 @@ pub mod types {
 
     impl SiloCreate {
         pub fn builder() -> builder::SiloCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -3963,6 +4986,22 @@ pub mod types {
         LocalOnly,
     }
 
+    impl ::std::convert::TryFrom<&str> for SiloIdentityMode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for SiloIdentityMode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for SiloIdentityMode {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -3983,24 +5022,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for SiloIdentityMode {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for SiloIdentityMode {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SiloResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Silo>,
@@ -4011,7 +5044,7 @@ pub mod types {
 
     impl SiloResultsPage {
         pub fn builder() -> builder::SiloResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4037,6 +5070,22 @@ pub mod types {
         Viewer,
     }
 
+    impl ::std::convert::TryFrom<&str> for SiloRole {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for SiloRole {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for SiloRole {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -4059,29 +5108,23 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for SiloRole {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for SiloRole {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`Policy`], which describes how this resource may be
     /// accessed
     ///
     ///Note that the Policy only describes access granted explicitly for this
     /// resource.  The policies of parent resources can also cause a user to
     /// have access to this resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SiloRolePolicy {
         ///Roles directly assigned on this resource
         pub role_assignments: ::std::vec::Vec<SiloRoleRoleAssignment>,
@@ -4089,7 +5132,7 @@ pub mod types {
 
     impl SiloRolePolicy {
         pub fn builder() -> builder::SiloRolePolicy {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4099,7 +5142,17 @@ pub mod types {
     ///The resource is not part of this structure.  Rather, [`RoleAssignment`]s
     /// are put into a [`Policy`] and that Policy is applied to a particular
     /// resource.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SiloRoleRoleAssignment {
         pub identity_id: ::uuid::Uuid,
         pub identity_type: IdentityType,
@@ -4108,12 +5161,22 @@ pub mod types {
 
     impl SiloRoleRoleAssignment {
         pub fn builder() -> builder::SiloRoleRoleAssignment {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a [`Sled`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Sled {
         pub baseboard: Baseboard,
         ///unique, immutable, system-controlled identifier for each resource
@@ -4127,12 +5190,22 @@ pub mod types {
 
     impl Sled {
         pub fn builder() -> builder::Sled {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SledResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Sled>,
@@ -4143,12 +5216,22 @@ pub mod types {
 
     impl SledResultsPage {
         pub fn builder() -> builder::SledResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a Snapshot
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Snapshot {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -4168,12 +5251,22 @@ pub mod types {
 
     impl Snapshot {
         pub fn builder() -> builder::Snapshot {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`Snapshot`](crate::external_api::views::Snapshot)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SnapshotCreate {
         pub description: ::std::string::String,
         ///The name of the disk to be snapshotted
@@ -4183,12 +5276,22 @@ pub mod types {
 
     impl SnapshotCreate {
         pub fn builder() -> builder::SnapshotCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SnapshotResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Snapshot>,
@@ -4199,7 +5302,7 @@ pub mod types {
 
     impl SnapshotResultsPage {
         pub fn builder() -> builder::SnapshotResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4227,6 +5330,22 @@ pub mod types {
         Destroyed,
     }
 
+    impl ::std::convert::TryFrom<&str> for SnapshotState {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for SnapshotState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for SnapshotState {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -4251,36 +5370,40 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for SnapshotState {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for SnapshotState {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///`SpoofLoginBody`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SpoofLoginBody {
         pub username: ::std::string::String,
     }
 
     impl SpoofLoginBody {
         pub fn builder() -> builder::SpoofLoginBody {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a [`SshKey`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SshKey {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -4300,12 +5423,22 @@ pub mod types {
 
     impl SshKey {
         pub fn builder() -> builder::SshKey {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for an [`SshKey`](crate::external_api::views::SshKey)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SshKeyCreate {
         pub description: ::std::string::String,
         pub name: Name,
@@ -4315,12 +5448,22 @@ pub mod types {
 
     impl SshKeyCreate {
         pub fn builder() -> builder::SshKeyCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SshKeyResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<SshKey>,
@@ -4331,7 +5474,7 @@ pub mod types {
 
     impl SshKeyResultsPage {
         pub fn builder() -> builder::SshKeyResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4357,6 +5500,22 @@ pub mod types {
         RamProvisioned,
     }
 
+    impl ::std::convert::TryFrom<&str> for SystemMetricName {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for SystemMetricName {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for SystemMetricName {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -4379,25 +5538,19 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for SystemMetricName {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for SystemMetricName {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Identity-related metadata that's included in "asset" public API objects
     /// (which generally have no name or description)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SystemUpdate {
         ///unique, immutable, system-controlled identifier for each resource
         pub id: ::uuid::Uuid,
@@ -4410,12 +5563,22 @@ pub mod types {
 
     impl SystemUpdate {
         pub fn builder() -> builder::SystemUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SystemUpdateResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<SystemUpdate>,
@@ -4426,24 +5589,44 @@ pub mod types {
 
     impl SystemUpdateResultsPage {
         pub fn builder() -> builder::SystemUpdateResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`SystemUpdateStart`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SystemUpdateStart {
         pub version: SemverVersion,
     }
 
     impl SystemUpdateStart {
         pub fn builder() -> builder::SystemUpdateStart {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`SystemVersion`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct SystemVersion {
         pub status: UpdateStatus,
         pub version_range: VersionRange,
@@ -4451,7 +5634,7 @@ pub mod types {
 
     impl SystemVersion {
         pub fn builder() -> builder::SystemVersion {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4463,7 +5646,7 @@ pub mod types {
     pub struct TimeseriesName(::std::string::String);
     impl ::std::ops::Deref for TimeseriesName {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -4471,13 +5654,6 @@ pub mod types {
     impl ::std::convert::From<TimeseriesName> for ::std::string::String {
         fn from(value: TimeseriesName) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for TimeseriesName {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -4511,6 +5687,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for TimeseriesName {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for TimeseriesName {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for TimeseriesName {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -4527,7 +5716,17 @@ pub mod types {
     ///
     ///This includes the name of the timeseries, as well as the datum type of
     /// its metric and the schema for each field.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct TimeseriesSchema {
         pub created: ::chrono::DateTime<::chrono::offset::Utc>,
         pub datum_type: DatumType,
@@ -4537,12 +5736,22 @@ pub mod types {
 
     impl TimeseriesSchema {
         pub fn builder() -> builder::TimeseriesSchema {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct TimeseriesSchemaResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<TimeseriesSchema>,
@@ -4553,13 +5762,23 @@ pub mod types {
 
     impl TimeseriesSchemaResultsPage {
         pub fn builder() -> builder::TimeseriesSchemaResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Identity-related metadata that's included in "asset" public API objects
     /// (which generally have no name or description)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UpdateDeployment {
         ///unique, immutable, system-controlled identifier for each resource
         pub id: ::uuid::Uuid,
@@ -4573,12 +5792,22 @@ pub mod types {
 
     impl UpdateDeployment {
         pub fn builder() -> builder::UpdateDeployment {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UpdateDeploymentResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<UpdateDeployment>,
@@ -4589,7 +5818,7 @@ pub mod types {
 
     impl UpdateDeploymentResultsPage {
         pub fn builder() -> builder::UpdateDeploymentResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4614,6 +5843,22 @@ pub mod types {
         Steady,
     }
 
+    impl ::std::convert::TryFrom<&str> for UpdateStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for UpdateStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for UpdateStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -4634,25 +5879,19 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for UpdateStatus {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for UpdateStatus {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Identity-related metadata that's included in "asset" public API objects
     /// (which generally have no name or description)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UpdateableComponent {
         pub component_type: UpdateableComponentType,
         pub device_id: ::std::string::String,
@@ -4669,12 +5908,22 @@ pub mod types {
 
     impl UpdateableComponent {
         pub fn builder() -> builder::UpdateableComponent {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UpdateableComponentResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<UpdateableComponent>,
@@ -4685,7 +5934,7 @@ pub mod types {
 
     impl UpdateableComponentResultsPage {
         pub fn builder() -> builder::UpdateableComponentResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4729,6 +5978,22 @@ pub mod types {
         HostOmicron,
     }
 
+    impl ::std::convert::TryFrom<&str> for UpdateableComponentType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for UpdateableComponentType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for UpdateableComponentType {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -4769,24 +6034,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for UpdateableComponentType {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for UpdateableComponentType {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Client view of a [`User`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct User {
         ///Human-readable name that can identify the user
         pub display_name: ::std::string::String,
@@ -4797,12 +6056,22 @@ pub mod types {
 
     impl User {
         pub fn builder() -> builder::User {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a [`UserBuiltin`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UserBuiltin {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -4818,12 +6087,22 @@ pub mod types {
 
     impl UserBuiltin {
         pub fn builder() -> builder::UserBuiltin {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UserBuiltinResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<UserBuiltin>,
@@ -4834,12 +6113,22 @@ pub mod types {
 
     impl UserBuiltinResultsPage {
         pub fn builder() -> builder::UserBuiltinResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`User`](crate::external_api::views::User)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UserCreate {
         ///username used to log in
         pub external_id: UserId,
@@ -4849,7 +6138,7 @@ pub mod types {
 
     impl UserCreate {
         pub fn builder() -> builder::UserCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -4861,7 +6150,7 @@ pub mod types {
     pub struct UserId(::std::string::String);
     impl ::std::ops::Deref for UserId {
         type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
+        fn deref(&self) -> &Self::Target {
             &self.0
         }
     }
@@ -4869,13 +6158,6 @@ pub mod types {
     impl ::std::convert::From<UserId> for ::std::string::String {
         fn from(value: UserId) -> Self {
             value.0
-        }
-    }
-
-    impl ::std::str::FromStr for UserId {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            ::std::convert::TryFrom::try_from(value)
         }
     }
 
@@ -4906,6 +6188,19 @@ pub mod types {
         }
     }
 
+    impl ::std::fmt::Display for UserId {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
+    impl ::std::str::FromStr for UserId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            ::std::convert::TryFrom::try_from(value)
+        }
+    }
+
     impl<'de> ::serde::Deserialize<'de> for UserId {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
@@ -4919,7 +6214,17 @@ pub mod types {
     }
 
     ///Parameters for setting a user's password
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "user_password_value", content = "details")]
     pub enum UserPassword {
         ///Sets the user's password to the provided value
@@ -4937,7 +6242,17 @@ pub mod types {
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UserResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<User>,
@@ -4948,12 +6263,22 @@ pub mod types {
 
     impl UserResultsPage {
         pub fn builder() -> builder::UserResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Credentials for local user login
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct UsernamePasswordCredentials {
         pub password: Password,
         pub username: UserId,
@@ -4961,12 +6286,22 @@ pub mod types {
 
     impl UsernamePasswordCredentials {
         pub fn builder() -> builder::UsernamePasswordCredentials {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///`VersionRange`
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VersionRange {
         pub high: SemverVersion,
         pub low: SemverVersion,
@@ -4974,12 +6309,22 @@ pub mod types {
 
     impl VersionRange {
         pub fn builder() -> builder::VersionRange {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Client view of a [`Vpc`]
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct Vpc {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -5003,12 +6348,22 @@ pub mod types {
 
     impl Vpc {
         pub fn builder() -> builder::Vpc {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`Vpc`](crate::external_api::views::Vpc)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcCreate {
         pub description: ::std::string::String,
         pub dns_name: Name,
@@ -5025,12 +6380,22 @@ pub mod types {
 
     impl VpcCreate {
         pub fn builder() -> builder::VpcCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single rule in a VPC firewall
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcFirewallRule {
         ///whether traffic matching the rule should be allowed or dropped
         pub action: VpcFirewallRuleAction,
@@ -5060,7 +6425,7 @@ pub mod types {
 
     impl VpcFirewallRule {
         pub fn builder() -> builder::VpcFirewallRule {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -5084,6 +6449,22 @@ pub mod types {
         Deny,
     }
 
+    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleAction {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleAction {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for VpcFirewallRuleAction {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -5101,22 +6482,6 @@ pub mod types {
                 "deny" => Ok(Self::Deny),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleAction {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleAction {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
 
@@ -5140,6 +6505,22 @@ pub mod types {
         Outbound,
     }
 
+    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleDirection {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleDirection {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for VpcFirewallRuleDirection {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -5160,26 +6541,21 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleDirection {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleDirection {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///Filter for a firewall rule. A given packet must match every field that
     /// is present for the rule to apply to it. A packet matches a field if any
     /// entry in that field matches the packet.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcFirewallRuleFilter {
         ///If present, the sources (if incoming) or destinations (if outgoing)
         /// this rule applies to.
@@ -5195,13 +6571,23 @@ pub mod types {
 
     impl VpcFirewallRuleFilter {
         pub fn builder() -> builder::VpcFirewallRuleFilter {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///The `VpcFirewallRuleHostFilter` is used to filter traffic on the basis
     /// of its source or destination host.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type", content = "value")]
     pub enum VpcFirewallRuleHostFilter {
         ///The rule applies to traffic from/to all instances in the VPC
@@ -5255,6 +6641,22 @@ pub mod types {
         Icmp,
     }
 
+    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleProtocol {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleProtocol {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for VpcFirewallRuleProtocol {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -5274,22 +6676,6 @@ pub mod types {
                 "ICMP" => Ok(Self::Icmp),
                 _ => Err("invalid value".into()),
             }
-        }
-    }
-
-    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleProtocol {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleProtocol {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
         }
     }
 
@@ -5313,6 +6699,22 @@ pub mod types {
         Enabled,
     }
 
+    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for VpcFirewallRuleStatus {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -5333,25 +6735,19 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for VpcFirewallRuleStatus {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for VpcFirewallRuleStatus {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///A `VpcFirewallRuleTarget` is used to specify the set of [`Instance`]s to
     /// which a firewall rule applies.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     #[serde(tag = "type", content = "value")]
     pub enum VpcFirewallRuleTarget {
         ///The rule applies to all instances in the VPC
@@ -5384,7 +6780,17 @@ pub mod types {
     }
 
     ///A single rule in a VPC firewall
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcFirewallRuleUpdate {
         ///whether traffic matching the rule should be allowed or dropped
         pub action: VpcFirewallRuleAction,
@@ -5406,38 +6812,68 @@ pub mod types {
 
     impl VpcFirewallRuleUpdate {
         pub fn builder() -> builder::VpcFirewallRuleUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of a `Vpc`'s firewall Note that VpcFirewallRules
     /// are implicitly created along with a Vpc, so there is no explicit
     /// creation.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcFirewallRuleUpdateParams {
         pub rules: ::std::vec::Vec<VpcFirewallRuleUpdate>,
     }
 
     impl VpcFirewallRuleUpdateParams {
         pub fn builder() -> builder::VpcFirewallRuleUpdateParams {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Collection of a Vpc's firewall rules
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcFirewallRules {
         pub rules: ::std::vec::Vec<VpcFirewallRule>,
     }
 
     impl VpcFirewallRules {
         pub fn builder() -> builder::VpcFirewallRules {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<Vpc>,
@@ -5448,13 +6884,23 @@ pub mod types {
 
     impl VpcResultsPage {
         pub fn builder() -> builder::VpcResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A VPC router defines a series of rules that indicate where traffic
     /// should be sent depending on its destination.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcRouter {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -5473,12 +6919,22 @@ pub mod types {
 
     impl VpcRouter {
         pub fn builder() -> builder::VpcRouter {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`VpcRouter`](crate::external_api::views::VpcRouter)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcRouterCreate {
         pub description: ::std::string::String,
         pub name: Name,
@@ -5486,7 +6942,7 @@ pub mod types {
 
     impl VpcRouterCreate {
         pub fn builder() -> builder::VpcRouterCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -5510,6 +6966,22 @@ pub mod types {
         Custom,
     }
 
+    impl ::std::convert::TryFrom<&str> for VpcRouterKind {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
+    impl ::std::convert::TryFrom<::std::string::String> for VpcRouterKind {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+
     impl ::std::fmt::Display for VpcRouterKind {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             match *self {
@@ -5530,24 +7002,18 @@ pub mod types {
         }
     }
 
-    impl ::std::convert::TryFrom<&str> for VpcRouterKind {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
-    impl ::std::convert::TryFrom<::std::string::String> for VpcRouterKind {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcRouterResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<VpcRouter>,
@@ -5558,12 +7024,23 @@ pub mod types {
 
     impl VpcRouterResultsPage {
         pub fn builder() -> builder::VpcRouterResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of a [`VpcRouter`](crate::external_api::views::VpcRouter)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcRouterUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -5573,14 +7050,24 @@ pub mod types {
 
     impl VpcRouterUpdate {
         pub fn builder() -> builder::VpcRouterUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A VPC subnet represents a logical grouping for instances that allows
     /// network traffic between them, within a IPv4 subnetwork or optionall an
     /// IPv6 subnetwork.
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcSubnet {
         ///human-readable free-form text about a resource
         pub description: ::std::string::String,
@@ -5602,12 +7089,22 @@ pub mod types {
 
     impl VpcSubnet {
         pub fn builder() -> builder::VpcSubnet {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Create-time parameters for a [`VpcSubnet`](crate::external_api::views::VpcSubnet)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcSubnetCreate {
         pub description: ::std::string::String,
         ///The IPv4 address range for this subnet.
@@ -5628,12 +7125,22 @@ pub mod types {
 
     impl VpcSubnetCreate {
         pub fn builder() -> builder::VpcSubnetCreate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///A single page of results
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcSubnetResultsPage {
         ///list of items on this page of results
         pub items: ::std::vec::Vec<VpcSubnet>,
@@ -5644,12 +7151,23 @@ pub mod types {
 
     impl VpcSubnetResultsPage {
         pub fn builder() -> builder::VpcSubnetResultsPage {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of a [`VpcSubnet`](crate::external_api::views::VpcSubnet)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcSubnetUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -5659,12 +7177,23 @@ pub mod types {
 
     impl VpcSubnetUpdate {
         pub fn builder() -> builder::VpcSubnetUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
     ///Updateable properties of a [`Vpc`](crate::external_api::views::Vpc)
-    #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+    #[derive(
+        :: serde :: Deserialize,
+        :: serde :: Serialize,
+        Clone,
+        Debug,
+        Default,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
     pub struct VpcUpdate {
         #[serde(skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -5676,7 +7205,7 @@ pub mod types {
 
     impl VpcUpdate {
         pub fn builder() -> builder::VpcUpdate {
-            Default::default()
+            ::std::default::Default::default()
         }
     }
 
@@ -6109,7 +7638,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -6282,7 +7811,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -6708,11 +8237,11 @@ pub mod types {
                     description: Err("no value supplied for description".to_string()),
                     device_path: Err("no value supplied for device_path".to_string()),
                     id: Err("no value supplied for id".to_string()),
-                    image_id: Ok(Default::default()),
+                    image_id: Ok(::std::default::Default::default()),
                     name: Err("no value supplied for name".to_string()),
                     project_id: Err("no value supplied for project_id".to_string()),
                     size: Err("no value supplied for size".to_string()),
-                    snapshot_id: Ok(Default::default()),
+                    snapshot_id: Ok(::std::default::Default::default()),
                     state: Err("no value supplied for state".to_string()),
                     time_created: Err("no value supplied for time_created".to_string()),
                     time_modified: Err("no value supplied for time_modified".to_string()),
@@ -7068,7 +8597,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -7189,7 +8718,7 @@ pub mod types {
         impl ::std::default::Default for Error {
             fn default() -> Self {
                 Self {
-                    error_code: Ok(Default::default()),
+                    error_code: Ok(::std::default::Default::default()),
                     message: Err("no value supplied for message".to_string()),
                     request_id: Err("no value supplied for request_id".to_string()),
                 }
@@ -7324,7 +8853,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -7597,14 +9126,14 @@ pub mod types {
                 Self {
                     block_size: Err("no value supplied for block_size".to_string()),
                     description: Err("no value supplied for description".to_string()),
-                    digest: Ok(Default::default()),
+                    digest: Ok(::std::default::Default::default()),
                     distribution: Err("no value supplied for distribution".to_string()),
                     id: Err("no value supplied for id".to_string()),
                     name: Err("no value supplied for name".to_string()),
                     size: Err("no value supplied for size".to_string()),
                     time_created: Err("no value supplied for time_created".to_string()),
                     time_modified: Err("no value supplied for time_modified".to_string()),
-                    url: Ok(Default::default()),
+                    url: Ok(::std::default::Default::default()),
                     version: Err("no value supplied for version".to_string()),
                 }
             }
@@ -7877,7 +9406,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -8012,7 +9541,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -8351,7 +9880,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -8433,15 +9962,15 @@ pub mod types {
                 Self {
                     block_size: Err("no value supplied for block_size".to_string()),
                     description: Err("no value supplied for description".to_string()),
-                    digest: Ok(Default::default()),
+                    digest: Ok(::std::default::Default::default()),
                     id: Err("no value supplied for id".to_string()),
                     name: Err("no value supplied for name".to_string()),
                     project_id: Err("no value supplied for project_id".to_string()),
                     size: Err("no value supplied for size".to_string()),
                     time_created: Err("no value supplied for time_created".to_string()),
                     time_modified: Err("no value supplied for time_modified".to_string()),
-                    url: Ok(Default::default()),
-                    version: Ok(Default::default()),
+                    url: Ok(::std::default::Default::default()),
+                    version: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -8698,7 +10227,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -8970,15 +10499,15 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     description: Err("no value supplied for description".to_string()),
-                    disks: Ok(Default::default()),
-                    external_ips: Ok(Default::default()),
+                    disks: Ok(::std::default::Default::default()),
+                    external_ips: Ok(::std::default::Default::default()),
                     hostname: Err("no value supplied for hostname".to_string()),
                     memory: Err("no value supplied for memory".to_string()),
                     name: Err("no value supplied for name".to_string()),
                     ncpus: Err("no value supplied for ncpus".to_string()),
                     network_interfaces: Ok(super::defaults::instance_create_network_interfaces()),
                     start: Ok(super::defaults::default_bool::<true>()),
-                    user_data: Ok(Default::default()),
+                    user_data: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -9181,7 +10710,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -9545,7 +11074,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -9607,7 +11136,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -9668,8 +11197,8 @@ pub mod types {
         impl ::std::default::Default for IpPoolUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    name: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -9912,7 +11441,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -10168,7 +11697,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     description: Err("no value supplied for description".to_string()),
-                    ip: Ok(Default::default()),
+                    ip: Ok(::std::default::Default::default()),
                     name: Err("no value supplied for name".to_string()),
                     subnet_name: Err("no value supplied for subnet_name".to_string()),
                     vpc_name: Err("no value supplied for vpc_name".to_string()),
@@ -10272,7 +11801,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -10334,9 +11863,9 @@ pub mod types {
         impl ::std::default::Default for NetworkInterfaceUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    name: Ok(Default::default()),
-                    primary: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
+                    primary: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -10577,7 +12106,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -10763,8 +12292,8 @@ pub mod types {
         impl ::std::default::Default for OrganizationUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    name: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -10839,7 +12368,7 @@ pub mod types {
                     id: Err("no value supplied for id".to_string()),
                     model: Err("no value supplied for model".to_string()),
                     serial: Err("no value supplied for serial".to_string()),
-                    sled_id: Ok(Default::default()),
+                    sled_id: Ok(::std::default::Default::default()),
                     time_created: Err("no value supplied for time_created".to_string()),
                     time_modified: Err("no value supplied for time_modified".to_string()),
                     vendor: Err("no value supplied for vendor".to_string()),
@@ -10977,7 +12506,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -11219,7 +12748,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -11401,8 +12930,8 @@ pub mod types {
         impl ::std::default::Default for ProjectUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    name: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -11541,7 +13070,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -11660,7 +13189,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -11973,7 +13502,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -12036,9 +13565,9 @@ pub mod types {
         impl ::std::default::Default for RouterRouteUpdateParams {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
                     destination: Err("no value supplied for destination".to_string()),
-                    name: Ok(Default::default()),
+                    name: Ok(::std::default::Default::default()),
                     target: Err("no value supplied for target".to_string()),
                 }
             }
@@ -12182,7 +13711,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -12264,7 +13793,7 @@ pub mod types {
                     id: Err("no value supplied for id".to_string()),
                     idp_entity_id: Err("no value supplied for idp_entity_id".to_string()),
                     name: Err("no value supplied for name".to_string()),
-                    public_cert: Ok(Default::default()),
+                    public_cert: Ok(::std::default::Default::default()),
                     slo_url: Err("no value supplied for slo_url".to_string()),
                     sp_client_id: Err("no value supplied for sp_client_id".to_string()),
                     technical_contact_email: Err(
@@ -12455,13 +13984,13 @@ pub mod types {
                 Self {
                     acs_url: Err("no value supplied for acs_url".to_string()),
                     description: Err("no value supplied for description".to_string()),
-                    group_attribute_name: Ok(Default::default()),
+                    group_attribute_name: Ok(::std::default::Default::default()),
                     idp_entity_id: Err("no value supplied for idp_entity_id".to_string()),
                     idp_metadata_source: Err(
                         "no value supplied for idp_metadata_source".to_string()
                     ),
                     name: Err("no value supplied for name".to_string()),
-                    signing_keypair: Ok(Default::default()),
+                    signing_keypair: Ok(::std::default::Default::default()),
                     slo_url: Err("no value supplied for slo_url".to_string()),
                     sp_client_id: Err("no value supplied for sp_client_id".to_string()),
                     technical_contact_email: Err(
@@ -12759,7 +14288,7 @@ pub mod types {
         impl ::std::default::Default for SiloCreate {
             fn default() -> Self {
                 Self {
-                    admin_group_name: Ok(Default::default()),
+                    admin_group_name: Ok(::std::default::Default::default()),
                     description: Err("no value supplied for description".to_string()),
                     discoverable: Err("no value supplied for discoverable".to_string()),
                     identity_mode: Err("no value supplied for identity_mode".to_string()),
@@ -12861,7 +14390,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -13149,7 +14678,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -13447,7 +14976,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -13762,7 +15291,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -13918,7 +15447,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -14178,7 +15707,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -14350,7 +15879,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -14565,7 +16094,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -14810,7 +16339,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -14931,7 +16460,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -15273,7 +16802,7 @@ pub mod types {
                 Self {
                     description: Err("no value supplied for description".to_string()),
                     dns_name: Err("no value supplied for dns_name".to_string()),
-                    ipv6_prefix: Ok(Default::default()),
+                    ipv6_prefix: Ok(::std::default::Default::default()),
                     name: Err("no value supplied for name".to_string()),
                 }
             }
@@ -15575,9 +17104,9 @@ pub mod types {
         impl ::std::default::Default for VpcFirewallRuleFilter {
             fn default() -> Self {
                 Self {
-                    hosts: Ok(Default::default()),
-                    ports: Ok(Default::default()),
-                    protocols: Ok(Default::default()),
+                    hosts: Ok(::std::default::Default::default()),
+                    ports: Ok(::std::default::Default::default()),
+                    protocols: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -15900,7 +17429,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -16156,7 +17685,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -16217,8 +17746,8 @@ pub mod types {
         impl ::std::default::Default for VpcRouterUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    name: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -16430,7 +17959,7 @@ pub mod types {
                 Self {
                     description: Err("no value supplied for description".to_string()),
                     ipv4_block: Err("no value supplied for ipv4_block".to_string()),
-                    ipv6_block: Ok(Default::default()),
+                    ipv6_block: Ok(::std::default::Default::default()),
                     name: Err("no value supplied for name".to_string()),
                 }
             }
@@ -16517,7 +18046,7 @@ pub mod types {
             fn default() -> Self {
                 Self {
                     items: Err("no value supplied for items".to_string()),
-                    next_page: Ok(Default::default()),
+                    next_page: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -16578,8 +18107,8 @@ pub mod types {
         impl ::std::default::Default for VpcSubnetUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    name: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
                 }
             }
         }
@@ -16642,9 +18171,9 @@ pub mod types {
         impl ::std::default::Default for VpcUpdate {
             fn default() -> Self {
                 Self {
-                    description: Ok(Default::default()),
-                    dns_name: Ok(Default::default()),
-                    name: Ok(Default::default()),
+                    description: Ok(::std::default::Default::default()),
+                    dns_name: Ok(::std::default::Default::default()),
+                    name: Ok(::std::default::Default::default()),
                 }
             }
         }

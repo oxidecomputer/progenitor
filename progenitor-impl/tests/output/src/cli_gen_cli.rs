@@ -25,10 +25,16 @@ impl<T: CliConfig> Cli<T> {
                     .required(true),
             )
             .arg(
+                ::clap::Arg::new("required")
+                    .long("required")
+                    .value_parser(::clap::value_parser!(::serde_json::Value))
+                    .required_unless_present("json-body"),
+            )
+            .arg(
                 ::clap::Arg::new("json-body")
                     .long("json-body")
                     .value_name("JSON-FILE")
-                    .required(true)
+                    .required(false)
                     .value_parser(::clap::value_parser!(std::path::PathBuf))
                     .help("Path to a file that contains the full json body."),
             )
@@ -55,6 +61,10 @@ impl<T: CliConfig> Cli<T> {
         let mut request = self.client.uno();
         if let Some(value) = matches.get_one::<::std::string::String>("gateway") {
             request = request.gateway(value.clone());
+        }
+
+        if let Some(value) = matches.get_one::<::serde_json::Value>("required") {
+            request = request.body_map(|body| body.required(value.clone()))
         }
 
         if matches.get_flag("json-body-schema") {
