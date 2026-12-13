@@ -14,18 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - name: Install nightly rustfmt
-      uses: dtolnay/rust-toolchain@nightly
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@stable
       with:
         components: rustfmt
     - name: Report cargo version
       run: cargo --version
     - name: Report rustfmt version
       run: cargo fmt -- --version
-    - name: Report nightly cargo version
-      run: cargo +nightly --version
-    - name: Report nightly rustfmt version
-      run: cargo +nightly fmt -- --version
     - name: Check style
       run: cargo fmt -- --check
 
@@ -43,10 +39,10 @@ jobs:
             toolchain: "1.89"
     steps:
     - uses: actions/checkout@v7
-    - name: Install nightly rustfmt
-      uses: dtolnay/rust-toolchain@nightly
-      with:
-        components: rustfmt
+    - name: Install pinned nightly rustfmt
+      # The tests format generated code with the rustfmt from this toolchain.
+      working-directory: progenitor-impl/tests/rustfmt-toolchain
+      run: rustup toolchain install
     - name: Install Rust
       uses: dtolnay/rust-toolchain@master
       with:

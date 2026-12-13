@@ -72,3 +72,6 @@ uuid = { version = "1.23.2", features = ["serde", "v4"] }
 #serde_tokenstream = { path = "../serde_tokenstream" }
 #typify = { path = "../typify/typify" }
 #rustfmt-wrapper = { path = "../rustfmt-wrapper" }
+
+[patch.crates-io]
+rustfmt-wrapper = { git = "https://github.com/oxidecomputer/rustfmt-wrapper" }

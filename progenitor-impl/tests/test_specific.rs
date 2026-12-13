@@ -8,6 +8,7 @@ use dropshot::{
 use futures::StreamExt;
 use http::Response;
 use openapiv3::OpenAPI;
+use proc_macro2::TokenStream;
 use progenitor_impl::{GenerationSettings, Generator, InterfaceStyle, space_out_items};
 use schemars::JsonSchema;
 use serde::Deserialize;
@@ -24,7 +25,17 @@ fn generate_formatted(progenitor: &Generator) -> String {
         wrap_comments: Some(true),
         ..Default::default()
     };
-    space_out_items(rustfmt_wrapper::rustfmt_config(rustfmt_config, content).unwrap()).unwrap()
+    space_out_items(rustfmt(rustfmt_config, content)).unwrap()
+}
+
+/// Format with the `rustfmt` from the toolchain pinned for these tests.
+fn rustfmt(config: rustfmt_wrapper::config::Config, content: TokenStream) -> String {
+    let toolchain = include_str!("rustfmt-toolchain/rust-toolchain.toml")
+        .lines()
+        .find_map(|line| line.strip_prefix("channel = "))
+        .unwrap()
+        .trim_matches('"');
+    rustfmt_wrapper::rustfmt_toolchain(toolchain, config, content).unwrap()
 }
 
 #[allow(dead_code)]

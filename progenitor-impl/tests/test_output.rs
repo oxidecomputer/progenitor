@@ -40,7 +40,17 @@ fn reformat_code(content: TokenStream) -> String {
         wrap_comments: Some(true),
         ..Default::default()
     };
-    space_out_items(rustfmt_wrapper::rustfmt_config(rustfmt_config, content).unwrap()).unwrap()
+    space_out_items(rustfmt(rustfmt_config, content)).unwrap()
+}
+
+/// Format with the `rustfmt` from the toolchain pinned for these tests.
+fn rustfmt(config: rustfmt_wrapper::config::Config, content: TokenStream) -> String {
+    let toolchain = include_str!("rustfmt-toolchain/rust-toolchain.toml")
+        .lines()
+        .find_map(|line| line.strip_prefix("channel = "))
+        .unwrap()
+        .trim_matches('"');
+    rustfmt_wrapper::rustfmt_toolchain(toolchain, config, content).unwrap()
 }
 
 #[track_caller]
@@ -113,14 +123,13 @@ fn verify_apis(openapi_file: &str) {
         .into_stream();
 
     // TODO pending #368
-    let output = rustfmt_wrapper::rustfmt_config(
+    let output = rustfmt(
         rustfmt_wrapper::config::Config {
             format_strings: Some(true),
             ..Default::default()
         },
         code,
-    )
-    .unwrap();
+    );
 
     let output = progenitor_impl::space_out_items(output).unwrap();
     expectorate::assert_contents(
