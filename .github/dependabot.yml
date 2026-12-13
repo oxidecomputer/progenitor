@@ -17,3 +17,7 @@ updates:
       interval: daily
     ignore:
       - dependency-name: dtolnay/rust-toolchain
+  - package-ecosystem: rust-toolchain
+    directory: /progenitor-impl/tests/rustfmt-toolchain
+    schedule:
+      interval: monthly

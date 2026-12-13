@@ -1,5 +1,7 @@
 // Copyright 2026 Oxide Computer Company
 
+mod common;
+
 use std::{
     fs::File,
     path::{Path, PathBuf},
@@ -40,7 +42,7 @@ fn reformat_code(content: TokenStream) -> String {
         wrap_comments: Some(true),
         ..Default::default()
     };
-    space_out_items(rustfmt_wrapper::rustfmt_config(rustfmt_config, content).unwrap()).unwrap()
+    space_out_items(common::rustfmt(rustfmt_config, content)).unwrap()
 }
 
 #[track_caller]
@@ -113,14 +115,13 @@ fn verify_apis(openapi_file: &str) {
         .into_stream();
 
     // TODO pending #368
-    let output = rustfmt_wrapper::rustfmt_config(
+    let output = common::rustfmt(
         rustfmt_wrapper::config::Config {
             format_strings: Some(true),
             ..Default::default()
         },
         code,
-    )
-    .unwrap();
+    );
 
     let output = progenitor_impl::space_out_items(output).unwrap();
     expectorate::assert_contents(

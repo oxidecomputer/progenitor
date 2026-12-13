@@ -1,5 +1,7 @@
 // Copyright 2026 Oxide Computer Company
 
+mod common;
+
 use dropshot::{
     ApiDescription, Body, ConfigDropshot, ConfigLogging, ConfigLoggingLevel, EmptyScanParams,
     HttpError, HttpResponseOk, HttpResponseUpdatedNoContent, HttpServerStarter, PaginationParams,
@@ -24,7 +26,7 @@ fn generate_formatted(progenitor: &Generator) -> String {
         wrap_comments: Some(true),
         ..Default::default()
     };
-    space_out_items(rustfmt_wrapper::rustfmt_config(rustfmt_config, content).unwrap()).unwrap()
+    space_out_items(common::rustfmt(rustfmt_config, content)).unwrap()
 }
 
 #[allow(dead_code)]
