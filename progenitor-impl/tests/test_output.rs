@@ -1,5 +1,7 @@
 // Copyright 2026 Oxide Computer Company
 
+mod common;
+
 use std::{
     fs::File,
     path::{Path, PathBuf},
@@ -40,17 +42,7 @@ fn reformat_code(content: TokenStream) -> String {
         wrap_comments: Some(true),
         ..Default::default()
     };
-    space_out_items(rustfmt(rustfmt_config, content)).unwrap()
-}
-
-/// Format with the `rustfmt` from the toolchain pinned for these tests.
-fn rustfmt(config: rustfmt_wrapper::config::Config, content: TokenStream) -> String {
-    let toolchain = include_str!("rustfmt-toolchain/rust-toolchain.toml")
-        .lines()
-        .find_map(|line| line.strip_prefix("channel = "))
-        .unwrap()
-        .trim_matches('"');
-    rustfmt_wrapper::rustfmt_toolchain(toolchain, config, content).unwrap()
+    space_out_items(common::rustfmt(rustfmt_config, content)).unwrap()
 }
 
 #[track_caller]
@@ -123,7 +115,7 @@ fn verify_apis(openapi_file: &str) {
         .into_stream();
 
     // TODO pending #368
-    let output = rustfmt(
+    let output = common::rustfmt(
         rustfmt_wrapper::config::Config {
             format_strings: Some(true),
             ..Default::default()
