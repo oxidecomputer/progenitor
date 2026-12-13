@@ -46,7 +46,7 @@ rand = "0.10.1"
 regex = "1.12.3"
 regress = "0.12.0"
 reqwest = { version = "0.13.4", default-features = false, features = ["json", "query", "stream"] }
-rustfmt-wrapper = "0.2.1"
+rustfmt-wrapper = "0.3.0"
 json-serde = "1.1.1"
 schemars = "0.8.22"
 semver = "1.0.28"
@@ -72,6 +72,3 @@ uuid = { version = "1.23.2", features = ["serde", "v4"] }
 #serde_tokenstream = { path = "../serde_tokenstream" }
 #typify = { path = "../typify/typify" }
 #rustfmt-wrapper = { path = "../rustfmt-wrapper" }
-
-[patch.crates-io]
-rustfmt-wrapper = { git = "https://github.com/oxidecomputer/rustfmt-wrapper" }

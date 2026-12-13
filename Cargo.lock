@@ -2319,8 +2319,9 @@ dependencies = [
 
 [[package]]
 name = "rustfmt-wrapper"
-version = "0.2.1"
-source = "git+https://github.com/oxidecomputer/rustfmt-wrapper#4be2c0a1a9bd84dbe0bd9e516546c166015d1f64"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e86bec409e8659f03b4dc1177346bb83f7ecf9b3c2e3dd079432cfe6c2eeb1d"
 dependencies = [
  "serde",
  "tempfile",
