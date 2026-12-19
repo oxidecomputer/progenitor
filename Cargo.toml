@@ -32,10 +32,12 @@ clap = { version = "4.6.1" }
 dropshot = { version = "0.18.0", default-features = false }
 env_logger = "0.11.10"
 expectorate = { version = "1.2.0", features = ["predicates"] }
+form_urlencoded = "1.2"
 futures = "0.3.32"
 futures-core = "0.3.32"
 heck = "0.5.0"
 http = "1.4.1"
+httpmock = "0.8.0"
 hyper = "1.10.1"
 indexmap = "2.14.0"
 openapiv3 = "2.2.0"

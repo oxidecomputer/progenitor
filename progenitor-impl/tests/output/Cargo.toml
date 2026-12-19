@@ -4,7 +4,7 @@
 name = "test-output"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "MPL-2.0"
 
 [dependencies]
@@ -13,12 +13,12 @@ base64 = "0.21"
 chrono = { version = "0.4", features = ["serde"] }
 clap = { version = "4", features = ["string"] }
 futures = "0.3"
-httpmock = "0.7"
-progenitor-client = { path = "../../../progenitor-client" }
+httpmock = "0.8"
+progenitor-client = { path = "../../../progenitor-client", features = ["httpmock"] }
 rand = { version = "0.8", features = ["serde1"] }
 regex = "1.10"
 regress = "0.7"
-reqwest = "0.12"
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "stream"] }
 schemars = { version = "0.8", features = ["chrono", "uuid1"] }
 serde = { features = ["derive"], version = "1" }
 serde_json = "1"

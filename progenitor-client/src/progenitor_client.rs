@@ -616,17 +616,28 @@ where
     where
         S: serde::Serializer,
     {
-        let serializer = QuerySerializer {
-            inner,
-            name: self.name,
-        };
-        self.value.serialize(serializer)
+        self.serialize_with(inner, || {})
     }
 }
 
-pub(crate) struct QuerySerializer<'a, S> {
+impl<T: Serialize> QueryParam<'_, T> {
+    pub(crate) fn serialize_with<S: serde::Serializer>(
+        &self,
+        inner: S,
+        on_sequence: impl FnOnce(),
+    ) -> Result<S::Ok, S::Error> {
+        self.value.serialize(QuerySerializer {
+            inner,
+            name: self.name,
+            on_sequence,
+        })
+    }
+}
+
+struct QuerySerializer<'a, S, F> {
     inner: S,
     name: &'a str,
+    on_sequence: F,
 }
 
 macro_rules! serialize_scalar {
@@ -637,7 +648,7 @@ macro_rules! serialize_scalar {
     };
 }
 
-impl<'a, S> serde::Serializer for QuerySerializer<'a, S>
+impl<'a, S, F: FnOnce()> serde::Serializer for QuerySerializer<'a, S, F>
 where
     S: serde::Serializer,
 {
@@ -734,6 +745,7 @@ where
     }
 
     fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, Self::Error> {
+        (self.on_sequence)();
         let Self { inner, name, .. } = self;
         Ok(QuerySeq {
             inner: inner.serialize_seq(len)?,

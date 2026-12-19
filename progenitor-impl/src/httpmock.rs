@@ -126,6 +126,17 @@ impl Generator {
         }) {
             crate::dependencies::register(&mut cs, ["serde_json"]);
         }
+        if raw_methods
+            .iter()
+            .flat_map(|method| &method.params)
+            .any(|param| matches!(param.kind, OperationParameterKind::Query(_)))
+        {
+            cs.add_dependency(codespace::Dependency {
+                features: vec!["httpmock".into()],
+                ..codespace::Dependency::new("progenitor-client")
+            })
+            .expect("fresh dependency registration");
+        }
         crate::dependencies::register(&mut cs, ["httpmock", "regex"]);
 
         cs
@@ -193,7 +204,7 @@ impl Generator {
                     OperationParameterKind::Query(true) => (
                         true,
                         quote! {
-                            Self(self.0.query_param(#api_name, value.to_string()))
+                            Self(::progenitor_client::httpmock::match_query_param(self.0, #api_name, &value))
                         },
                     ),
                     OperationParameterKind::Header(true) => (
@@ -207,10 +218,7 @@ impl Generator {
                         false,
                         quote! {
                             if let Some(value) = value.into() {
-                                Self(self.0.query_param(
-                                    #api_name,
-                                    value.to_string(),
-                                ))
+                                Self(::progenitor_client::httpmock::match_query_param(self.0, #api_name, &value))
                             } else {
                                 Self(self.0.query_param_missing(#api_name))
                             }
