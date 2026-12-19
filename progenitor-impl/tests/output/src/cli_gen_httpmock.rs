@@ -19,7 +19,9 @@ pub mod operations {
         }
 
         pub fn gateway(self, value: &str) -> Self {
-            Self(self.0.query_param("gateway", value.to_string()))
+            Self(::progenitor_client::httpmock::match_query_param(
+                self.0, "gateway", &value,
+            ))
         }
 
         pub fn body(self, value: &types::UnoBody) -> Self {
