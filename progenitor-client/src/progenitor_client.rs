@@ -557,19 +557,25 @@ fn is_retryable_status(status: reqwest::StatusCode) -> bool {
     )
 }
 
-// See https://url.spec.whatwg.org/#url-path-segment-string
+// See https://url.spec.whatwg.org/#path-percent-encode-set
 const PATH_SET: &percent_encoding::AsciiSet = &percent_encoding::CONTROLS
+    // Query
     .add(b' ')
     .add(b'"')
     .add(b'#')
     .add(b'<')
     .add(b'>')
+    // Path
     .add(b'?')
+    .add(b'^')
     .add(b'`')
     .add(b'{')
     .add(b'}')
+    // Path segment
     .add(b'/')
-    .add(b'%');
+    .add(b'%')
+    // Special URLs
+    .add(b'\\');
 
 #[doc(hidden)]
 /// Percent encode input string.
