@@ -4,6 +4,10 @@
 
 #![deny(missing_docs)]
 
+#[cfg(feature = "httpmock")]
+#[doc(hidden)]
+pub mod httpmock;
+
 mod progenitor_client;
 
 pub use crate::progenitor_client::*;
