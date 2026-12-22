@@ -23,6 +23,8 @@ headers.insert(reqwest::header::AUTHORIZATION, val);
 let reqwest_client = reqwest::ClientBuilder::new()
     // Set custom timeout
     .connect_timeout(Duration::new(60, 0))
+    // Drop idle connections before the server closes them
+    .pool_idle_timeout(Duration::from_secs(20))
     // Set custom headers
     .default_headers(headers)
     .build()
@@ -30,6 +32,12 @@ let reqwest_client = reqwest::ClientBuilder::new()
 
 let client = Client::new_with_client("https://foo/bar", reqwest_client);
 ```
+
+`Client::new()` sets `pool_idle_timeout` to 20 seconds, but
+`Client::new_with_client()` uses the `reqwest::Client` exactly as you built it,
+and reqwest's own default is 90 seconds. Choose a value shorter than the
+server's keep-alive timeout. Otherwise a request can be sent on an idle
+connection just as the server closes it, and fail with a connection error.
 
 For more information on available methods, see the
 [reqwest](https://docs.rs/reqwest/latest/reqwest/struct.ClientBuilder.html)
