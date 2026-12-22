@@ -549,6 +549,13 @@ impl Generator {
             }
         });
         let client_timeout = self.settings.timeout.unwrap_or(15);
+        // Drop idle pooled connections well before the server would close
+        // them.  reqwest keeps them for 90 seconds by default, longer than
+        // common server keep-alive timeouts (hyper's default, and so
+        // Dropshot's, is 30 seconds).  A client that reuses a connection just
+        // as the server closes it sees a spurious ECONNRESET or "connection
+        // closed before message completed" error.  See #1444.
+        let pool_idle_timeout_secs = 20u64;
 
         let client_docstring = {
             let mut s = format!("Client for {}", self.spec.info.title);
@@ -614,6 +621,11 @@ impl Generator {
                         reqwest::ClientBuilder::new()
                             .connect_timeout(dur)
                             .timeout(dur)
+                            .pool_idle_timeout(
+                                ::std::time::Duration::from_secs(
+                                    #pool_idle_timeout_secs,
+                                ),
+                            )
                     };
 
                     #[cfg(target_arch = "wasm32")]

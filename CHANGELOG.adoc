@@ -22,6 +22,10 @@ https://github.com/oxidecomputer/progenitor/compare/v0.17.1\...HEAD[Full list of
    rather than `None`; generated code may depend on `json-serde`
 ** A `Default`-state `String` property is omitted from serialization when empty
 * Raise the MSRV to 1.89
+* Set `pool_idle_timeout` to 20 seconds in the generated `Client::new`
+  (reqwest's default is 90), so that clients drop idle connections before
+  servers with a 30-second keep-alive timeout, such as Dropshot, close them
+  (#1444)
 
 == 0.17.1 (released 2026-12-05)
 
