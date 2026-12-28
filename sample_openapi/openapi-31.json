@@ -1,0 +1,51 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "OpenAPI 3.1 constructs", "version": "1.0.0" },
+  "paths": {
+    "/widgets/{id}": {
+      "get": {
+        "operationId": "widget_get",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": ["integer", "null"], "format": "int32", "exclusiveMinimum": 0 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Widget" } } }
+          }
+        }
+      }
+    },
+    "/widgets/{id}/image": {
+      "put": {
+        "operationId": "widget_image_put",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": { "required": true, "content": { "application/octet-stream": {} } },
+        "responses": { "204": { "description": "ok" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Color": { "type": "string", "enum": ["red", "green"] },
+      "Widget": {
+        "type": "object",
+        "required": ["kind", "name", "color", "parent", "id"],
+        "properties": {
+          "kind": { "const": "widget" },
+          "name": { "type": ["string", "null"], "description": "required, but may be null" },
+          "id": { "type": ["string", "integer"] },
+          "color": { "$ref": "#/components/schemas/Color", "description": "a described reference" },
+          "accent": { "oneOf": [{ "type": "null" }, { "$ref": "#/components/schemas/Color" }] },
+          "parent": { "anyOf": [{ "$ref": "#/components/schemas/Widget" }, { "type": "null" }] },
+          "tags": { "type": ["array", "null"], "items": { "type": "string" } },
+          "pair": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "integer" }], "items": false },
+          "labels": { "type": "object", "propertyNames": { "pattern": "^[a-z]+$" }, "additionalProperties": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

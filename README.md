@@ -1,7 +1,7 @@
 # Progenitor
 
 Progenitor is a Rust crate for generating opinionated clients from API
-descriptions in the OpenAPI 3.0.x specification. It makes use of Rust
+descriptions in the OpenAPI 3.0.x and 3.1.x specifications. It makes use of Rust
 futures for `async` API calls and `Streams` for paginated interfaces.
 
 It generates a type called `Client` with methods that correspond to the
@@ -113,8 +113,7 @@ The `build.rs` file should look something like this:
 fn main() {
     let src = "../sample_openapi/keeper.json";
     println!("cargo:rerun-if-changed={}", src);
-    let file = std::fs::File::open(src).unwrap();
-    let spec = serde_json::from_reader(file).unwrap();
+    let spec = progenitor::load_openapi(&std::fs::read(src).unwrap()).unwrap();
     let generator = progenitor::Generator::build(
         &progenitor::GenerationSettings::default(),
         &spec,
@@ -367,8 +366,7 @@ To enable the builder style, the `build.rs` file should look something like this
 fn main() {
     let src = "../sample_openapi/keeper.json";
     println!("cargo:rerun-if-changed={}", src);
-    let file = std::fs::File::open(src).unwrap();
-    let spec = serde_json::from_reader(file).unwrap();
+    let spec = progenitor::load_openapi(&std::fs::read(src).unwrap()).unwrap();
     let mut settings = progenitor::GenerationSettings::default();
     settings.with_interface(progenitor::InterfaceStyle::Builder);
     let generator = progenitor::Generator::build(&settings, &spec).unwrap();

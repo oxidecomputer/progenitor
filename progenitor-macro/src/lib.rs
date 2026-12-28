@@ -9,12 +9,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use openapiv3::OpenAPI;
 use proc_macro::TokenStream;
 use progenitor_impl::typify::typespace::settings::{ContainerType, TraitSpec};
 use progenitor_impl::{
     CrateVers, GenerationSettings, Generator, HooksMode, InterfaceStyle, TagStyle, TypePatch,
-    UnknownPolicy,
+    UnknownPolicy, load_openapi,
 };
 use quote::{ToTokens, quote};
 use schemars::schema::SchemaObject;
@@ -505,15 +504,12 @@ fn do_generate_api(item: TokenStream) -> Result<TokenStream, syn::Error> {
     let path_str = path.to_string_lossy();
 
     let contents = read_file(&path, spec_path.span())?;
-    let oapi: OpenAPI = match serde_json::from_slice(&contents) {
-        Ok(json_value) => json_value,
-        _ => serde_yaml::from_slice(&contents).map_err(|e| {
-            syn::Error::new(
-                spec_path.span(),
-                format!("failed to parse {}: {}", path_str, e),
-            )
-        })?,
-    };
+    let oapi = load_openapi(&contents).map_err(|e| {
+        syn::Error::new(
+            spec_path.span(),
+            format!("failed to parse {}: {}", path_str, e),
+        )
+    })?;
 
     let builder = Generator::build(&settings, &oapi).map_err(|e| {
         syn::Error::new(

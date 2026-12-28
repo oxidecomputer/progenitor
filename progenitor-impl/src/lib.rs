@@ -46,6 +46,7 @@ mod cli;
 mod dependencies;
 mod httpmock;
 mod method;
+mod oas31;
 mod template;
 mod to_schema;
 mod util;
@@ -820,10 +821,47 @@ pub fn space_out_items(content: String) -> Result<String> {
     })
 }
 
+/// Parse an OpenAPI 3.0.x or 3.1.x document from JSON or YAML.
+///
+/// A 3.1 document is converted to the equivalent 3.0 document. JSON Schema
+/// constraints that OpenAPI 3.0 can't express, such as `if` or
+/// `patternProperties`, are dropped: the generated types may accept values
+/// that the original schema would reject.
+pub fn load_openapi(contents: &[u8]) -> Result<OpenAPI> {
+    #[derive(Deserialize)]
+    struct Header {
+        openapi: String,
+    }
+
+    fn parse<T: serde::de::DeserializeOwned>(contents: &[u8]) -> Result<T> {
+        serde_json::from_slice(contents)
+            .or_else(|_| serde_yaml::from_slice(contents))
+            .map_err(|e| Error::UnexpectedFormat(e.to_string()))
+    }
+
+    let is_31 =
+        parse::<Header>(contents).is_ok_and(|header| header.openapi.trim().starts_with("3.1."));
+    if !is_31 {
+        return parse(contents);
+    }
+
+    // YAML may have non-string keys, such as response codes, that become
+    // strings when converted to JSON.
+    let mut document = serde_json::to_value(parse::<serde_yaml::Value>(contents)?)
+        .map_err(|e| Error::UnexpectedFormat(e.to_string()))?;
+    oas31::convert_document(&mut document);
+    serde_json::from_value(document).map_err(|e| Error::UnexpectedFormat(e.to_string()))
+}
+
 fn validate_openapi_spec_version(spec_version: &str) -> Result<()> {
-    // progenitor currenlty only support OAS 3.0.x
+    // Generation consumes OAS 3.0.x; load_openapi() converts 3.1.x to it.
     if spec_version.trim().starts_with("3.0.") {
         Ok(())
+    } else if spec_version.trim().starts_with("3.1.") {
+        Err(Error::UnexpectedFormat(format!(
+            "version {} must be loaded with load_openapi()",
+            spec_version
+        )))
     } else {
         Err(Error::UnexpectedFormat(format!(
             "invalid version: {}",
@@ -872,7 +910,7 @@ pub fn validate_openapi(spec: &OpenAPI) -> Result<()> {
 mod tests {
     use serde_json::json;
 
-    use crate::{Error, validate_openapi_spec_version};
+    use crate::{Error, load_openapi, validate_openapi_spec_version};
 
     #[test]
     fn test_bad_value() {
@@ -916,7 +954,29 @@ mod tests {
             validate_openapi_spec_version("3.1.0")
                 .unwrap_err()
                 .to_string(),
-            "unexpected or unhandled format in the OpenAPI document invalid version: 3.1.0"
+            "unexpected or unhandled format in the OpenAPI document \
+             version 3.1.0 must be loaded with load_openapi()"
         );
+        assert_eq!(
+            validate_openapi_spec_version("2.0")
+                .unwrap_err()
+                .to_string(),
+            "unexpected or unhandled format in the OpenAPI document invalid version: 2.0"
+        );
+    }
+
+    #[test]
+    fn test_load_openapi() {
+        let yaml = |version| {
+            format!(
+                "openapi: {version}\n\
+                 info: {{ title: t, version: v }}\n\
+                 paths: {{ /a: {{ get: {{ responses: {{ 200: {{ description: ok }} }} }} }} }}\n"
+            )
+        };
+        let v30 = load_openapi(yaml("3.0.3").as_bytes()).unwrap();
+        let v31 = load_openapi(yaml("3.1.0").as_bytes()).unwrap();
+        assert_eq!(v30, v31);
+        assert!(load_openapi(b"{").is_err());
     }
 }
