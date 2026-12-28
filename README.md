@@ -402,6 +402,7 @@ Currently, the generated code doesn't deal with request headers. To add default 
     let client_with_custom_defaults = reqwest::ClientBuilder::new()
         .connect_timeout(Duration::from_secs(15))
         .timeout(Duration::from_secs(15))
+        .pool_idle_timeout(Duration::from_secs(20))
         .default_headers(headers)
         .build()
         .unwrap();

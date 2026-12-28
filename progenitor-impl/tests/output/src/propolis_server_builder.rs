@@ -2220,6 +2220,7 @@ impl Client {
             reqwest::ClientBuilder::new()
                 .connect_timeout(dur)
                 .timeout(dur)
+                .pool_idle_timeout(::std::time::Duration::from_secs(20u64))
         };
         #[cfg(target_arch = "wasm32")]
         let client = reqwest::ClientBuilder::new();
