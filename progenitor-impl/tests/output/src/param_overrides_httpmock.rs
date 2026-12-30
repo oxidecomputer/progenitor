@@ -23,7 +23,9 @@ pub mod operations {
             T: Into<Option<bool>>,
         {
             if let Some(value) = value.into() {
-                Self(self.0.query_param("key", value.to_string()))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0, "key", &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("key"))
             }
@@ -34,7 +36,11 @@ pub mod operations {
             T: Into<Option<&'a str>>,
         {
             if let Some(value) = value.into() {
-                Self(self.0.query_param("uniqueKey", value.to_string()))
+                Self(::progenitor_client::httpmock::match_query_param(
+                    self.0,
+                    "uniqueKey",
+                    &value,
+                ))
             } else {
                 Self(self.0.query_param_missing("uniqueKey"))
             }
