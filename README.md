@@ -216,7 +216,10 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "que
 serde = { version = "1.0", features = ["derive"] }
 ```
 
-Here's another example of dependencies with `--include-client true`:
+With `--include-client true` the emitted `Cargo.toml` also turns off doctests,
+because the doc examples in the copied client code refer to the
+`progenitor_client` crate. Here's another example of dependencies with that
+option:
 
 ```toml
 [dependencies]

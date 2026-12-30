@@ -137,9 +137,6 @@ fn main() -> Result<()> {
     println!("-----------------------------------------------------");
     println!();
 
-    let name = &args.name;
-    let version = &args.version;
-
     // Create the top-level crate directory:
     let root = PathBuf::from(&args.output);
     std::fs::create_dir_all(&root)?;
@@ -148,22 +145,7 @@ fn main() -> Result<()> {
     let mut toml = root.clone();
     toml.push("Cargo.toml");
 
-    let mut tomlout = format!(
-        "[package]\n\
-            name = \"{}\"\n\
-            version = \"{}\"\n\
-            edition = \"2024\"\n\
-            license = \"{}\"\n",
-        name, version, &args.license_name,
-    );
-    if let Some(registry_name) = args.registry_name {
-        tomlout.extend(format!("publish = [\"{}\"]\n", registry_name).chars());
-    }
-    tomlout.push('\n');
-    tomlout.push_str(&deps.to_toml_dependencies());
-    tomlout.push('\n');
-
-    save(&toml, tomlout.as_str())?;
+    save(&toml, &manifest(&args, &deps))?;
 
     let api_code = sdk.into_stream();
 
@@ -193,6 +175,30 @@ fn main() -> Result<()> {
     }
 
     Ok(())
+}
+
+/// The text of the generated crate's `Cargo.toml`.
+fn manifest(args: &Args, deps: &Codespace) -> String {
+    let mut tomlout = format!(
+        "[package]\n\
+            name = \"{}\"\n\
+            version = \"{}\"\n\
+            edition = \"2024\"\n\
+            license = \"{}\"\n",
+        args.name, args.version, args.license_name,
+    );
+    if let Some(registry_name) = &args.registry_name {
+        tomlout.extend(format!("publish = [\"{}\"]\n", registry_name).chars());
+    }
+    tomlout.push('\n');
+    if args.include_client {
+        // The doc examples in the client code name the `progenitor_client`
+        // crate, which here is a module, so they would not compile.
+        tomlout.push_str("[lib]\ndoctest = false\n\n");
+    }
+    tomlout.push_str(&deps.to_toml_dependencies());
+    tomlout.push('\n');
+    tomlout
 }
 
 /// The generated crate's dependencies, except that with `--include-client` the
@@ -253,4 +259,35 @@ where
         }
     };
     Ok(api)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn manifest_with_include_client(include_client: &str) -> String {
+        let CargoCli::Progenitor(args) = CargoCli::parse_from([
+            "cargo",
+            "progenitor",
+            "--input=api.json",
+            "--output=out",
+            "--name=generated",
+            "--version=0.0.0",
+            "--include-client",
+            include_client,
+        ]);
+        manifest(&args, &Codespace::default())
+    }
+
+    #[test]
+    fn included_client_disables_doctests() {
+        let manifest = manifest_with_include_client("true");
+        assert!(manifest.contains("[lib]\ndoctest = false\n"), "{manifest}");
+    }
+
+    #[test]
+    fn external_client_keeps_doctests() {
+        let manifest = manifest_with_include_client("false");
+        assert!(!manifest.contains("[lib]"), "{manifest}");
+    }
 }
