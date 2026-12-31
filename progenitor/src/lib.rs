@@ -1,7 +1,7 @@
 // Copyright 2024 Oxide Computer Company
 
 //! Progenitor is a Rust crate for generating opinionated clients from API
-//! descriptions specified in the OpenAPI 3.0.x format. It makes use of Rust
+//! descriptions specified in the OpenAPI 3.0.x and 3.1.x formats. It makes use of Rust
 //! futures for async API calls and `Streams` for paginated interfaces.
 //!
 //! It generates a type called `Client` with methods that correspond to the
@@ -24,6 +24,7 @@ pub use progenitor_impl::TagStyle;
 pub use progenitor_impl::TypeImpl;
 pub use progenitor_impl::TypePatch;
 pub use progenitor_impl::codespace;
+pub use progenitor_impl::load_openapi;
 pub use progenitor_impl::typify::typespace;
 #[cfg(feature = "macro")]
 pub use progenitor_macro::generate_api;

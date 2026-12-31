@@ -297,13 +297,10 @@ dependencies = [
  "clap",
  "env_logger",
  "expectorate",
- "openapiv3",
  "progenitor",
  "progenitor-client",
  "progenitor-impl",
  "rustfmt-wrapper",
- "serde_json",
- "serde_yaml",
 ]
 
 [[package]]
@@ -2044,15 +2041,12 @@ dependencies = [
 name = "progenitor-macro"
 version = "0.17.1"
 dependencies = [
- "openapiv3",
  "proc-macro2",
  "progenitor-impl",
  "quote",
  "schemars",
  "serde",
- "serde_json",
  "serde_tokenstream",
- "serde_yaml",
  "syn 3.0.10",
 ]
 

@@ -2,14 +2,11 @@
 
 mod common;
 
-use std::{
-    fs::File,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use progenitor_impl::{
     GenerationSettings, Generator, HooksMode, InterfaceStyle, TagStyle, TypeImpl, TypePatch,
-    space_out_items,
+    load_openapi, space_out_items,
 };
 
 use openapiv3::OpenAPI;
@@ -18,16 +15,9 @@ use typify::typespace::TypespaceTrait;
 
 fn load_api<P>(p: P) -> OpenAPI
 where
-    P: AsRef<Path> + std::clone::Clone + std::fmt::Debug,
+    P: AsRef<Path>,
 {
-    let mut f = File::open(p.clone()).unwrap();
-    match serde_json::from_reader(f) {
-        Ok(json_value) => json_value,
-        _ => {
-            f = File::open(p).unwrap();
-            serde_yaml::from_reader(f).unwrap()
-        }
-    }
+    load_openapi(&std::fs::read(p).unwrap()).unwrap()
 }
 
 fn generate_formatted(progenitor: &Generator) -> String {
@@ -158,6 +148,11 @@ fn test_param_override() {
 #[test]
 fn test_yaml() {
     verify_apis("param-overrides.yaml");
+}
+
+#[test]
+fn test_openapi_31() {
+    verify_apis("openapi-31.json");
 }
 
 #[test]

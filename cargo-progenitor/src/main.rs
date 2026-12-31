@@ -1,17 +1,16 @@
 // Copyright 2025 Oxide Computer Company
 
 use std::{
-    fs::{File, OpenOptions},
+    fs::OpenOptions,
     io::Write,
     path::{Path, PathBuf},
 };
 
 use anyhow::Result;
 use clap::{Parser, ValueEnum};
-use openapiv3::OpenAPI;
 use progenitor::codespace::{Codespace, Dependency};
 use progenitor::{GenerationSettings, Generator, InterfaceStyle, TagStyle};
-use progenitor_impl::space_out_items;
+use progenitor_impl::{load_openapi, space_out_items};
 
 fn is_non_release() -> bool {
     cfg!(debug_assertions)
@@ -115,7 +114,7 @@ fn main() -> Result<()> {
     env_logger::init();
 
     let CargoCli::Progenitor(args) = CargoCli::parse();
-    let api = load_api(&args.input)?;
+    let api = load_openapi(&std::fs::read(&args.input)?)?;
 
     let builder = Generator::build(
         GenerationSettings::default()
@@ -238,19 +237,4 @@ fn pinned(name: &str, version: &str) -> Dependency {
         version: version.parse().expect("the pinned versions parse"),
         ..Dependency::new(name)
     }
-}
-
-fn load_api<P>(p: P) -> Result<OpenAPI>
-where
-    P: AsRef<Path> + std::clone::Clone + std::fmt::Debug,
-{
-    let mut f = File::open(p.clone())?;
-    let api = match serde_json::from_reader(f) {
-        Ok(json_value) => json_value,
-        _ => {
-            f = File::open(p)?;
-            serde_yaml::from_reader(f)?
-        }
-    };
-    Ok(api)
 }
